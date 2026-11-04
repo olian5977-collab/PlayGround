@@ -103,6 +103,8 @@ export const ui = {
     u.bearBanner.classList.add('hidden');
     u.levelLabel.textContent = level.freeplay ? 'Dream Farm' : `Level ${level.id}`;
     u.levelName.textContent = level.name;
+    const objectivesEyebrow = u.objectives.querySelector('.eyebrow');
+    if (objectivesEyebrow) objectivesEyebrow.textContent = level.freeplay ? 'SANDBOX MODE' : "TODAY'S ORDER";
     u.timerChip.classList.toggle('warning', false);
     u.marketPulse.classList.toggle('hidden', level.freeplay);
     u.tutorial.classList.add('hidden');
@@ -205,6 +207,7 @@ export const ui = {
   showHelp(source = 'game') {
     if (source === 'game') this.closeDrawer();
     const html = `
+      <div class="close-row"><button class="icon-btn" type="button" data-action="close-modal" aria-label="Close help">${icon('i-close')}</button></div>
       <div class="modal-kicker">OLD MAC'S NOTEBOOK</div>
       <h2>How to run a happy farm</h2>
       <p class="modal-sub">Keep the animals fed, turn their goods into treats, and sell before the sun goes down.</p>
@@ -237,7 +240,6 @@ export const ui = {
         <button class="pause-option" type="button" data-action="resume">${icon('i-play')} Resume the day</button>
         <button class="pause-option" type="button" data-action="toggle-sound">${icon(this.save.muted ? 'i-mute' : 'i-sound')} <span data-sound-label>${this.save.muted ? 'Sound is off' : 'Sound is on'}</span></button>
         <button class="pause-option" type="button" data-action="restart">${icon('i-arrow')} Restart this day</button>
-        <button class="pause-option" type="button" data-action="menu">${icon('i-shop')} Save & return to title</button>
       </div>
       <div class="modal-actions">
         <button class="primary-btn" type="button" data-action="resume">Keep farming</button>
@@ -391,6 +393,8 @@ export const ui = {
         this.toggleSound();
         document.querySelectorAll('[data-sound-label]').forEach((el) => {
           el.textContent = this.save.muted ? 'Sound is off' : 'Sound is on';
+          const use = el.parentElement?.querySelector('use');
+          if (use) use.setAttribute('href', this.save.muted ? '#i-mute' : '#i-sound');
         });
         break;
       case 'buy-animal':

@@ -644,7 +644,7 @@ export const mechanics = {
     this.closeDrawer();
     this.closeModal(true);
     this.hideBearBanner();
-    this.audio.stopMusic();
+    this.audio.stopAmbient();
     this.audio.play('win');
     this.flash(false);
     this.burst(0.5, 0.42, { type: 'spark', count: 22, color: '#ffe06b', speed: 0.12, size: 5 });
@@ -661,7 +661,7 @@ export const mechanics = {
     this.state.timeLeft = 0;
     this.closeDrawer();
     this.hideBearBanner();
-    this.audio.stopMusic();
+    this.audio.stopAmbient();
     this.audio.play('lose');
     this.flash(true);
     setTimeout(() => {

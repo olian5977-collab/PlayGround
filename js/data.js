@@ -162,7 +162,7 @@ export const LEVELS = [
     startAnimals: { chicken: 1, cow: 1 },
     maxAnimals: { chicken: 2, cow: 2, sheep: 0 },
     goals: [
-      { type: 'ship', item: 'cheese', count: 3, label: 'Make 3 farmhouse cheeses' },
+      { type: 'ship', item: 'cheese', count: 3, label: 'Ship 3 farmhouse cheeses' },
       { type: 'revenue', amount: 850, label: 'Earn 850 coins' },
     ],
     tutorial: false,
@@ -182,7 +182,7 @@ export const LEVELS = [
     startAnimals: { chicken: 1, cow: 1, sheep: 1 },
     maxAnimals: { chicken: 2, cow: 2, sheep: 2 },
     goals: [
-      { type: 'ship', item: 'yarn', count: 4, label: 'Spin 4 skeins of yarn' },
+      { type: 'ship', item: 'yarn', count: 4, label: 'Ship 4 skeins of yarn' },
       { type: 'revenue', amount: 1450, label: 'Earn 1,450 coins' },
       { type: 'bears', count: 1, label: 'Shoo away a bear' },
     ],
@@ -203,9 +203,9 @@ export const LEVELS = [
     startAnimals: { chicken: 1, cow: 1, sheep: 1 },
     maxAnimals: { chicken: 3, cow: 3, sheep: 3 },
     goals: [
-      { type: 'ship', item: 'cake', count: 2, label: 'Bake 2 country cakes' },
-      { type: 'ship', item: 'cheese', count: 2, label: 'Make 2 cheeses' },
-      { type: 'ship', item: 'yarn', count: 2, label: 'Spin 2 skeins of yarn' },
+      { type: 'ship', item: 'cake', count: 2, label: 'Ship 2 country cakes' },
+      { type: 'ship', item: 'cheese', count: 2, label: 'Ship 2 wheels of cheese' },
+      { type: 'ship', item: 'yarn', count: 2, label: 'Ship 2 skeins of yarn' },
       { type: 'revenue', amount: 2000, label: 'Earn 2,000 coins' },
     ],
     tutorial: false,
