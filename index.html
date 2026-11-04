@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#2f6b3c" />
+  <meta name="description" content="Farm Frenzy 2 — a sunny, fast-paced farm management game. Raise animals, grow feed, craft goods, and make the market happy." />
+  <title>Farm Frenzy 2 — Sunny Acres</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23f5b942'/%3E%3Cpath d='M18 46 50 20l32 26v36H18z' fill='%23d9534f'/%3E%3Cpath d='M30 55h40v27H30z' fill='%23fff3d4'/%3E%3Cpath d='M46 55h12v27H46z' fill='%238b5a2b'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-coin" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="#ffd45c" stroke="#a96514" stroke-width="2"/>
+      <circle cx="12" cy="12" r="6.2" fill="none" stroke="#e5a524" stroke-width="1.4"/>
+      <path d="M14.1 8.8c-.6-.5-1.3-.7-2.1-.7-1.2 0-2.1.6-2.1 1.6 0 2.4 4.3 1.2 4.3 3.6 0 1.1-1 1.8-2.3 1.8-.9 0-1.8-.3-2.4-.9M12 6.5v11" fill="none" stroke="#8a5410" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="#fff7e3" stroke="#315b42" stroke-width="2"/>
+      <path d="M12 7v5.2l3.2 2" fill="none" stroke="#315b42" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-feed" viewBox="0 0 24 24">
+      <path d="M12 21c-1-5-1-9 0-17" fill="none" stroke="#3f7d3a" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M12 10C7 10 5 7 5 4c4 0 6 2 7 6ZM12 14c4-1 6-3 7-6-4-.2-6 1-7 6Z" fill="#76b947"/>
+      <path d="M4 21h16" stroke="#8b5a2b" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-crate" viewBox="0 0 24 24">
+      <path d="M4 7h16v13H4z" fill="#d99a54" stroke="#7a4a23" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M4 11h16M8 7v13M16 7v13" stroke="#a86b32" stroke-width="1.6"/>
+      <path d="M6 4h12l2 3H4z" fill="#f2c179" stroke="#7a4a23" stroke-width="1.6"/>
+    </symbol>
+    <symbol id="i-shop" viewBox="0 0 24 24">
+      <path d="M4 10h16l-1 11H5L4 10Z" fill="#f6ca77" stroke="#6d4522" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M8 10V8a4 4 0 0 1 8 0v2" fill="none" stroke="#6d4522" stroke-width="2" stroke-linecap="round"/>
+      <path d="M9 14h6M9 17h4" stroke="#a86b32" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24">
+      <path d="M3 7h11v10H3z" fill="#e96f5a" stroke="#71362e" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M14 10h4l3 3v4h-7z" fill="#f7c95f" stroke="#71362e" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="7" cy="18" r="2.3" fill="#4b3a31"/><circle cx="17.5" cy="18" r="2.3" fill="#4b3a31"/>
+      <circle cx="7" cy="18" r=".8" fill="#d8c8b4"/><circle cx="17.5" cy="18" r=".8" fill="#d8c8b4"/>
+      <path d="M5 9h6v3H5z" fill="#ffd9c9"/>
+    </symbol>
+    <symbol id="i-kitchen" viewBox="0 0 24 24">
+      <path d="M5 11h14v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-7Z" fill="#8e9c98" stroke="#3d4d49" stroke-width="2"/>
+      <path d="M3.5 8.5h17M6 11V8.5M18 11V8.5" stroke="#3d4d49" stroke-width="2" stroke-linecap="round"/>
+      <path d="M9 6c0-1 1-1.5 1-2.5M12 6c0-1 1-1.5 1-2.5M15 6c0-1 1-1.5 1-2.5" stroke="#cf8a50" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z" fill="currentColor"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#fff7e3" stroke="currentColor" stroke-width="2"/><path d="M9.6 9.2a2.6 2.6 0 0 1 5.1.8c0 1.8-2.6 2-2.6 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5c1.2 1 1.8 2.2 1.8 3.5s-.6 2.5-1.8 3.5M18.8 5.8c1.8 1.6 2.7 3.6 2.7 6.2s-.9 4.6-2.7 6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="m16 9 5 6M21 9l-5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.7 2.8 5.7 6.3.9-4.6 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L2.9 9.3l6.3-.9L12 2.7Z" fill="currentColor" stroke="#a96514" stroke-width="1.2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="m5 12 14 0M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bear" viewBox="0 0 24 24"><circle cx="7" cy="8" r="3" fill="#7d4a2c"/><circle cx="17" cy="8" r="3" fill="#7d4a2c"/><circle cx="12" cy="13" r="8" fill="#95603c"/><ellipse cx="12" cy="16.3" rx="4.4" ry="3.2" fill="#d6a271"/><circle cx="9" cy="12" r="1" fill="#2b1a10"/><circle cx="15" cy="12" r="1" fill="#2b1a10"/><path d="M10.7 15.5h2.6l-1.3 1.3z" fill="#2b1a10"/></symbol>
+    <symbol id="i-egg" viewBox="0 0 24 24"><path d="M12 3c4 0 7 6.2 7 10.3A7 7 0 0 1 5 13.3C5 9.2 8 3 12 3Z" fill="#fff3d6" stroke="#b8925c" stroke-width="1.5"/><path d="M8.5 10c.4-2 1.7-3.8 3-4.7" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-milk" viewBox="0 0 24 24"><path d="M9 2h6v3l2 3v13H7V8l2-3V2Z" fill="#f7fbff" stroke="#68808c" stroke-width="1.5" stroke-linejoin="round"/><path d="M10.5 2h3M8 11h8" stroke="#68808c" stroke-width="1.4"/><path d="M9.5 3.5h5V5l1.3 2H8.2L9.5 5V3.5Z" fill="#b8d8e6"/></symbol>
+    <symbol id="i-wool" viewBox="0 0 24 24"><path d="M7 19a4 4 0 0 1-2.6-7A4.5 4.5 0 0 1 8 5.6 4 4 0 0 1 15 6a4.3 4.3 0 0 1 4.8 6.2A3.8 3.8 0 0 1 17 19H7Z" fill="#fffdf2" stroke="#8e8066" stroke-width="1.5"/><path d="M7 14c1.8 1.2 8 1.2 10 0" fill="none" stroke="#d9cfb8" stroke-width="1.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-cake" viewBox="0 0 24 24"><path d="M4 20h16v-6H4z" fill="#f0a8a2" stroke="#73423e" stroke-width="1.4"/><path d="M5 14h14V9c0-1.6-2-2.4-3.5-2.4-1 0-1.8.3-2.3.8-.8-.8-2-1.3-3.4-1.3C7 6.1 5 7.2 5 9v5Z" fill="#fbe5b8" stroke="#73423e" stroke-width="1.4"/><path d="M4 17c2 1.6 4 1.6 6 0s4-1.6 6 0 3 1.2 4 .5" fill="none" stroke="#fff7e9" stroke-width="1.6"/><circle cx="12" cy="5.3" r="1.8" fill="#d94a4a"/><path d="M12 3.5c0-1 .5-1.2 1-1.5" stroke="#4f7f39" stroke-width="1.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-cheese" viewBox="0 0 24 24"><path d="M3 17 13 5l8 5v8H3Z" fill="#ffd663" stroke="#8f641d" stroke-width="1.5" stroke-linejoin="round"/><path d="M3 17h18" stroke="#8f641d" stroke-width="1.5"/><circle cx="10" cy="14" r="1.2" fill="#d9a62d"/><circle cx="15.5" cy="12.5" r="1.6" fill="#d9a62d"/><circle cx="17.5" cy="16" r=".9" fill="#d9a62d"/></symbol>
+    <symbol id="i-yarn" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#cf8cb8" stroke="#764365" stroke-width="1.5"/><path d="M5 8.5c4 2.5 10 2.8 14 .5M4.5 13c4.5 2.2 10.5 2 15-1M7 19c2.5-4 6.5-7 12-8.5M6 16.5c4 .7 8.3-.3 11.5-3.5" fill="none" stroke="#f5d5e9" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-water" viewBox="0 0 24 24"><path d="M12 2.5C8.5 8 5 12.2 5 15.5a7 7 0 0 0 14 0c0-3.3-3.5-7.5-7-13Z" fill="#64c7ec" stroke="#256b87" stroke-width="1.5"/><path d="M8.8 15.5c0 2 1.2 3.3 3 3.6" fill="none" stroke="#c9f3ff" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-dog" viewBox="0 0 24 24"><path d="M5 12 3 7l4 1 2-3h7l3 4 2-3 1 5-2 2v6H8v-4H5v-3Z" fill="#c58a4b" stroke="#5b3a1f" stroke-width="1.4" stroke-linejoin="round"/><circle cx="9.5" cy="10" r=".8" fill="#2b1a10"/><circle cx="15" cy="10" r=".8" fill="#2b1a10"/><path d="M11 13h2l-1 1.2z" fill="#2b1a10"/><path d="M16 14c2 1 2 3 1 4" fill="none" stroke="#5b3a1f" stroke-width="1.2"/></symbol>
+  </svg>
+
+  <div id="app">
+    <canvas id="game" aria-label="Sunny Acres farm. Tap wells, animals, feed patches, and market to play."></canvas>
+    <div class="sky-grain" aria-hidden="true"></div>
+
+    <header id="hud" class="hud hidden">
+      <div class="brand" aria-label="Farm Frenzy 2">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><path d="M5 24 24 8l19 16v18H5z" fill="#d9574f" stroke="#5c2d26" stroke-width="2.4"/><path d="M17 42V29h14v13" fill="#fff0ce"/><path d="M12 21 24 11l12 10" fill="none" stroke="#f7c85e" stroke-width="3"/><path d="M21 29h6v13" fill="#8f5a2e"/></svg>
+        </span>
+        <span class="brand-copy"><b>FARM FRENZY</b><i>2</i></span>
+      </div>
+      <div class="hud-center">
+        <button id="level-chip" class="level-chip" type="button" aria-label="Open level information">
+          <span class="level-dot"></span>
+          <span id="level-label">Level 1</span>
+        </button>
+        <div id="timer-chip" class="chip timer-chip" aria-label="Time remaining">
+          <svg class="icon"><use href="#i-clock"/></svg>
+          <span id="timer">3:00</span>
+        </div>
+      </div>
+      <div class="hud-stats">
+        <div id="coin-chip" class="chip coin-chip" aria-label="Coins">
+          <svg class="icon"><use href="#i-coin"/></svg><span id="coins">100</span>
+        </div>
+        <div id="feed-chip" class="chip" aria-label="Animal feed">
+          <svg class="icon"><use href="#i-feed"/></svg><span id="feed">8</span>
+        </div>
+        <div id="store-chip" class="chip" aria-label="Warehouse capacity">
+          <svg class="icon"><use href="#i-crate"/></svg><span id="store">0/8</span>
+        </div>
+      </div>
+    </header>
+
+    <aside id="objectives" class="objectives hidden" aria-label="Today's goals">
+      <div class="objectives-head">
+        <span class="eyebrow">TODAY'S ORDER</span>
+        <span id="level-name" class="objectives-level">First Harvest</span>
+      </div>
+      <div id="goal-list" class="goal-list"></div>
+      <div id="market-pulse" class="market-pulse">
+        <span class="pulse-dot"></span><span>Market prices are shifting</span>
+      </div>
+    </aside>
+
+    <div id="tutorial" class="tutorial hidden" role="status">
+      <div class="coach-farmer" aria-hidden="true">
+        <span class="coach-hat"></span><span class="coach-face"><i></i><i></i></span><span class="coach-body"></span>
+      </div>
+      <div class="tutorial-copy">
+        <b id="tutorial-title">Old Mac's tip</b>
+        <span id="tutorial-text">Tap the well to pump water.</span>
+      </div>
+      <button id="tutorial-dismiss" class="icon-btn tiny" type="button" aria-label="Hide tip"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+
+    <div id="bear-banner" class="bear-banner hidden" role="alert">
+      <svg class="icon"><use href="#i-bear"/></svg>
+      <span><b>Bear alert!</b> Tap the bear 3 times to shoo it away.</span>
+    </div>
+
+    <nav id="toolbar" class="toolbar hidden" aria-label="Farm controls">
+      <button id="btn-shop" class="tool-btn" type="button" aria-label="Open farm shop">
+        <span class="tool-icon"><svg class="icon"><use href="#i-shop"/></svg></span><span>Shop</span>
+      </button>
+      <button id="btn-market" class="tool-btn" type="button" aria-label="Open market">
+        <span class="tool-icon"><svg class="icon"><use href="#i-truck"/></svg><i id="market-badge" class="badge hidden">0</i></span><span>Market</span>
+      </button>
+      <button id="btn-kitchen" class="tool-btn" type="button" aria-label="Open farm kitchen">
+        <span class="tool-icon"><svg class="icon"><use href="#i-kitchen"/></svg><i id="kitchen-badge" class="badge hidden">!</i></span><span>Kitchen</span>
+      </button>
+      <button id="btn-help" class="tool-btn" type="button" aria-label="How to play">
+        <span class="tool-icon"><svg class="icon"><use href="#i-help"/></svg></span><span>How to</span>
+      </button>
+      <button id="btn-pause" class="tool-btn" type="button" aria-label="Pause game">
+        <span class="tool-icon"><svg class="icon"><use href="#i-pause"/></svg></span><span>Pause</span>
+      </button>
+      <button id="btn-sound" class="tool-btn sound-btn" type="button" aria-label="Mute sound">
+        <span class="tool-icon"><svg class="icon"><use href="#i-sound"/></svg></span><span>Sound</span>
+      </button>
+    </nav>
+
+    <div id="scrim" class="scrim hidden"></div>
+
+    <aside id="shop-panel" class="drawer hidden" aria-label="Farm shop">
+      <div class="drawer-head">
+        <div><span class="eyebrow">SUNNY ACRES</span><h2>Farm Shop</h2></div>
+        <div class="drawer-head-right"><span class="mini-coins"><svg class="icon"><use href="#i-coin"/></svg><b id="shop-coins">0</b></span><button class="icon-btn panel-close" data-close="shop-panel" type="button" aria-label="Close shop"><svg class="icon"><use href="#i-close"/></svg></button></div>
+      </div>
+      <div class="drawer-scroll">
+        <section class="shop-section">
+          <h3>Livestock <span>Friends for the pasture</span></h3>
+          <div id="animal-shop" class="animal-shop"></div>
+        </section>
+        <section class="shop-section">
+          <h3>Farm upgrades <span>Make every day easier</span></h3>
+          <div id="upgrade-shop" class="upgrade-shop"></div>
+        </section>
+        <section class="shop-section">
+          <h3>Supplies <span>Keep the animals happy</span></h3>
+          <button id="buy-feed" class="supply-card" type="button">
+            <span class="supply-icon"><svg class="icon"><use href="#i-feed"/></svg></span>
+            <span class="supply-copy"><b>Bag of feed</b><small>+5 feed · free delivery</small></span>
+            <span class="buy-price"><svg class="icon"><use href="#i-coin"/></svg>36</span>
+          </button>
+        </section>
+      </div>
+    </aside>
+
+    <aside id="market-panel" class="drawer hidden" aria-label="Market">
+      <div class="drawer-head">
+        <div><span class="eyebrow">SUNNY ACRES</span><h2>Market</h2></div>
+        <div class="drawer-head-right"><span class="mini-coins"><svg class="icon"><use href="#i-coin"/></svg><b id="market-coins">0</b></span><button class="icon-btn panel-close" data-close="market-panel" type="button" aria-label="Close market"><svg class="icon"><use href="#i-close"/></svg></button></div>
+      </div>
+      <div class="price-ticker"><span class="ticker-label">LIVE PRICES</span><span id="price-note">Values refresh in 18s</span></div>
+      <div id="market-list" class="market-list drawer-scroll"></div>
+      <div class="market-footer">
+        <div><span>Total stock value</span><b id="stock-value">0</b></div>
+        <button id="sell-all" class="primary-btn" type="button">Sell everything <svg class="icon"><use href="#i-arrow"/></svg></button>
+      </div>
+    </aside>
+
+    <aside id="kitchen-panel" class="drawer hidden" aria-label="Farm kitchen">
+      <div class="drawer-head">
+        <div><span class="eyebrow">FARM KITCHEN</span><h2>Make something tasty</h2></div>
+        <button class="icon-btn panel-close" data-close="kitchen-panel" type="button" aria-label="Close kitchen"><svg class="icon"><use href="#i-close"/></svg></button>
+      </div>
+      <div id="craft-status" class="craft-status"></div>
+      <div id="recipe-list" class="recipe-list drawer-scroll"></div>
+      <p class="craft-note">One recipe at a time. The kitchen keeps working while you tend the farm.</p>
+    </aside>
+
+    <div id="modal-layer" class="modal-layer hidden">
+      <div id="modal-card" class="modal-card" role="dialog" aria-modal="true"></div>
+    </div>
+
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+    <div id="screen-flash" class="screen-flash"></div>
+
+    <section id="title-screen" class="title-screen">
+      <div class="title-sun" aria-hidden="true"></div>
+      <div class="title-card">
+        <div class="title-kicker"><span></span> SUNNY ACRES PRESENTS <span></span></div>
+        <h1 class="game-logo"><span>FARM</span><span>FRENZY</span><b>2</b></h1>
+        <p class="title-tagline">Feed the animals. Craft the goods.<br/>Make the market love you.</p>
+        <div class="title-actions">
+          <button id="btn-play" class="play-btn" type="button">
+            <span class="play-icon"><svg class="icon"><use href="#i-play"/></svg></span>
+            <span><b id="play-label">Play</b><small id="play-sub">Start at level 1</small></span>
+          </button>
+          <button id="btn-levels" class="secondary-btn" type="button">Choose a level</button>
+        </div>
+        <div class="title-footer">
+          <button id="btn-title-help" class="text-btn" type="button"><svg class="icon"><use href="#i-help"/></svg> How to play</button>
+          <span class="title-dot">·</span>
+          <button id="btn-title-sound" class="text-btn" type="button"><svg class="icon"><use href="#i-sound"/></svg> Sound on</button>
+        </div>
+      </div>
+      <div class="title-credit">A cozy time-management game · Built for your browser</div>
+    </section>
+  </div>
+
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>
