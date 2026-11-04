@@ -521,9 +521,9 @@ export const screenMethods = {
         <div class="modal-body">
           <div class="help-list">
             <div class="help-item"><span class="help-num">1</span><div class="help-copy"><b>Swap neighbouring crystals</b> to make a line of three or more. Drag across two crystals, or tap one then the other.</div></div>
-            <div class="help-item"><span class="help-num">2</span><div class="help-copy"><b>Every cleared crystal damages bosses</b> and charges Surge Energy. Cascade chains deal bonus damage and score.</div></div>
+            <div class="help-item"><span class="help-num">2</span><div class="help-copy"><b>Matches damage bosses and charge Surge Energy.</b> Power hits refund only a fraction, so save energy for the right moment. Bosses resist raw explosions.</div></div>
             <div class="help-item"><span class="help-num">3</span><div class="help-copy"><b>Ice, locks, crates and totems</b> block the board. Match adjacent to them, or hit them directly with powers.</div></div>
-            <div class="help-item"><span class="help-num">4</span><div class="help-copy"><b>Tap a special crystal</b> to detonate it, or swap two specials together for a larger reaction. Powers cost energy, not moves.</div></div>
+            <div class="help-item"><span class="help-num">4</span><div class="help-copy"><b>Tap a special crystal</b> to detonate it, or swap two specials together for a larger reaction. Chains stop after two specials, and Meteor Strike has two charges per level.</div></div>
             <div class="help-item"><span class="help-num">5</span><div class="help-copy"><b>Complete the objectives</b> before your moves run out. Stars are awarded by score; lifetime stars rebuild the Sanctuary.</div></div>
           </div>
           <div class="help-specials">${specials.map(([icon, text]) => `<div class="help-special">${ICONS[icon] || ICONS.spark}<span>${text}</span></div>`).join('')}</div>

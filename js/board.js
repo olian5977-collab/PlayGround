@@ -10,6 +10,9 @@ const easeOutBack = (t) => 1 + 2.2 * Math.pow(t - 1, 3) + 1.1 * Math.pow(t - 1, 
 const key = (r, c) => r * COLS + c;
 const parseKey = (k) => [Math.floor(k / COLS), k % COLS];
 const adjacent = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1;
+// A single action may set off at most two specials. Further specials in the
+// blast are shattered harmlessly instead of starting an endless chain.
+const MAX_CHAIN_SPECIALS = 2;
 
 function mulberry32(a) {
   return function () {
@@ -459,9 +462,10 @@ export class Board {
     this.game.onIntent('swap');
     this.game.onMatchStart();
     if (hasSpecial) {
+      // Let detonate() trigger each swapped special exactly once. Adding their
+      // effects here as well would double the blast and fuel runaway chains.
       const cells = new Set([key(gemA.r, gemA.c), key(gemB.r, gemB.c)]);
-      for (const g of [gemA, gemB]) if (g.special) this.addSpecialEffect(cells, g.special, g.r, g.c);
-      await this.detonate(cells, { source: 'combo', power: 1.35 });
+      await this.detonate(cells, { source: 'combo', power: 1.35, maxSpecials: MAX_CHAIN_SPECIALS });
     }
     await this.resolveCascades();
     this.busy = false;
@@ -619,6 +623,7 @@ export class Board {
       const cell = this.grid[r]?.[c];
       const gem = cell?.gem;
       if (!gem || !gem.special) continue;
+      if (triggered.length >= MAX_CHAIN_SPECIALS) continue;
       triggered.push(gem.special);
       const color = gem.color;
       const before = new Set(cells);
@@ -808,7 +813,7 @@ export class Board {
 
   createSpecialFromCell(r, c, special, color) { this.createSpecial({ r, c, special, color }); }
 
-  async detonate(cells, { source = 'special', power = 1, delay = 0 } = {}) {
+  async detonate(cells, { source = 'special', power = 1, delay = 0, maxSpecials = MAX_CHAIN_SPECIALS } = {}) {
     if (delay) await this.wait(delay);
     const triggered = [];
     const queue = [...cells];
@@ -819,7 +824,7 @@ export class Board {
       processed.add(k);
       const [r, c] = parseKey(k);
       const gem = this.grid[r]?.[c]?.gem;
-      if (gem?.special) {
+      if (gem?.special && triggered.length < maxSpecials) {
         triggered.push(gem.special);
         const before = new Set(cells);
         this.addSpecialEffect(cells, gem.special, r, c);
@@ -955,71 +960,96 @@ export class Board {
     this.game.onMatchStart();
     const cells = new Set();
     const add = (rr, cc) => { if (rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS) cells.add(key(rr, cc)); };
+    const addArea = (rr, cc, radius = 1) => {
+      for (let a = rr - radius; a <= rr + radius; a++) {
+        for (let b = cc - radius; b <= cc + radius; b++) add(a, b);
+      }
+    };
     const center = this.cellCenter(r, c);
-    const palette = this.world ? this.world.colors : ['#fff'];
 
     if (type === 'rocket') {
+      // One row only. The rocket is a precision tool, not a chain starter.
       for (let cc = 0; cc < COLS; cc++) add(r, cc);
       this.fx.beam(0, center.y, this.w, center.y, '#ffb347', 20, 0.6);
       this.fx.ring(center.x, center.y, this.w * 0.6, '#ffb347', 0.55, 4);
       this.fx.shake(12, 0.4); this.fx.screenFlash('#ffb347', 0.2);
       audio.rocket();
     } else if (type === 'mega') {
-      for (let rr = r - 2; rr <= r + 2; rr++) for (let cc = c - 2; cc <= c + 2; cc++) add(rr, cc);
-      this.fx.burst(center.x, center.y, '#ff7a5a', 60, 2.8);
-      this.fx.ring(center.x, center.y, this.tile * 3.2, '#ff4d6d', 0.8, 6);
-      this.fx.smoke(center.x, center.y, 'rgba(70,20,20,.55)', 16, this.tile * 0.8);
-      this.fx.shake(18, 0.6); this.fx.screenFlash('#ff8a5a', 0.35);
+      // Compact 3x3 crater. Big visuals, but position decides what it hits.
+      addArea(r, c, 1);
+      this.fx.burst(center.x, center.y, '#ff7a5a', 48, 2.6);
+      this.fx.ring(center.x, center.y, this.tile * 2.5, '#ff4d6d', 0.8, 6);
+      this.fx.ring(center.x, center.y, this.tile * 4.2, '#ffb347', 0.7, 2);
+      this.fx.smoke(center.x, center.y, 'rgba(70,20,20,.55)', 14, this.tile * 0.8);
+      this.fx.shake(18, 0.6); this.fx.screenFlash('#ff8a5a', 0.32);
       audio.explosion(1.6);
     } else if (type === 'lightning') {
-      const all = this.allGems();
-      shuffle(all);
-      const chosen = all.slice(0, 9);
-      chosen.forEach((g, i) => { add(g.r, g.c); });
+      // Six targets total: the aimed tile plus five scattered bolts.
+      const targets = this.allGems().filter(g => !(g.r === r && g.c === c));
+      shuffle(targets);
+      const chosen = targets.slice(0, 5);
       add(r, c);
-      for (const g of chosen) {
-        const p = this.cellCenter(g.r, g.c);
+      for (const g of chosen) add(g.r, g.c);
+      for (const [rr, cc] of [[r, c], ...chosen.map(g => [g.r, g.c])]) {
+        const p = this.cellCenter(rr, cc);
         this.fx.lightning(p.x, -20, p.x, p.y, '#b9f2ff');
         this.fx.burst(p.x, p.y, '#9fe8ff', 8, 1.3);
       }
-      this.fx.shake(12, 0.55); this.fx.screenFlash('#bfefff', 0.3);
+      this.fx.shake(12, 0.55); this.fx.screenFlash('#bfefff', 0.28);
       audio.lightning();
-      this.game.onBossAbilityDamage(type, chosen.length);
     } else if (type === 'blackhole') {
-      for (let rr = r - 2; rr <= r + 2; rr++) for (let cc = c - 2; cc <= c + 2; cc++) add(rr, cc);
-      // Pull visual: swirl nearby gems toward centre.
+      // A 3x3 collapse with a wider visual pull. Nothing beyond the well is cleared.
+      addArea(r, c, 1);
       for (const g of this.allGems()) {
         const d = Math.hypot(g.r - r, g.c - c);
-        if (d < 4) {
+        if (d > 0.5 && d < 3.2) {
           const p = this.cellCenter(g.r, g.c);
           this.fx.ring(p.x, p.y, this.tile * 0.4, '#b48cff', 0.3, 1);
         }
       }
       this.fx.ring(center.x, center.y, this.tile * 3.5, '#b48cff', 1.1, 5);
       this.fx.ring(center.x, center.y, this.tile * 2.2, '#ff6fd8', 0.9, 3);
-      this.fx.screenFlash('#b48cff', 0.4);
+      this.fx.screenFlash('#b48cff', 0.38);
       this.fx.shake(14, 0.7);
       audio.blackhole();
-      this.game.onBossAbilityDamage(type, 12);
       await this.wait(320);
     } else if (type === 'meteor') {
-      const centers = [[r, c]];
-      for (let i = 0; i < 2; i++) centers.push([Math.floor(Math.random() * ROWS), Math.floor(Math.random() * COLS)]);
-      for (const [rr, cc] of centers) for (let a = rr - 1; a <= rr + 1; a++) for (let b = cc - 1; b <= cc + 1; b++) add(a, b);
-      for (let i = 0; i < centers.length; i++) {
-        const [rr, cc] = centers[i];
-        const p = this.cellCenter(rr, cc);
+      // One heavy 3x3 impact plus two stray single-tile impacts nearby.
+      const impacts = [{ r, c, radius: 1 }];
+      const used = new Set([key(r, c)]);
+      const nearby = this.allGems().filter(g => {
+        if (Math.abs(g.r - r) <= 1 && Math.abs(g.c - c) <= 1) return false;
+        return Math.max(Math.abs(g.r - r), Math.abs(g.c - c)) <= 2;
+      });
+      shuffle(nearby);
+      for (const g of nearby) {
+        if (impacts.length >= 3) break;
+        impacts.push({ r: g.r, c: g.c, radius: 0 });
+        used.add(key(g.r, g.c));
+      }
+      if (impacts.length < 3) {
+        const free = this.allGems().filter(g => !used.has(key(g.r, g.c)) &&
+          !(Math.abs(g.r - r) <= 1 && Math.abs(g.c - c) <= 1));
+        shuffle(free);
+        for (const g of free) {
+          if (impacts.length >= 3) break;
+          impacts.push({ r: g.r, c: g.c, radius: 0 });
+          used.add(key(g.r, g.c));
+        }
+      }
+      for (const imp of impacts) addArea(imp.r, imp.c, imp.radius);
+      impacts.forEach((imp, i) => {
+        const p = this.cellCenter(imp.r, imp.c);
         this.fx.beam(p.x + 80, -80, p.x, p.y, '#ff7a3c', 10, 0.5);
         setTimeout(() => {
           if (this.destroyed) return;
-          this.fx.burst(p.x, p.y, '#ff9a5a', 34, 2.4);
-          this.fx.ring(p.x, p.y, this.tile * 2.6, '#ff7a3c', 0.6, 5);
-          this.fx.shake(14, 0.35);
+          this.fx.burst(p.x, p.y, '#ff9a5a', imp.radius ? 34 : 20, imp.radius ? 2.4 : 1.8);
+          this.fx.ring(p.x, p.y, this.tile * (imp.radius ? 2.8 : 1.6), '#ff7a3c', 0.6, imp.radius ? 5 : 3);
+          this.fx.shake(imp.radius ? 14 : 8, 0.35);
           audio.meteor();
         }, i * 160);
-      }
-      this.fx.screenFlash('#ffbf8a', 0.35);
-      this.game.onBossAbilityDamage(type, 24);
+      });
+      this.fx.screenFlash('#ffbf8a', 0.3);
       await this.wait(520);
     } else if (type === 'reality') {
       for (let rr = 0; rr < ROWS; rr++) for (let cc = 0; cc < COLS; cc++) add(rr, cc);
@@ -1028,9 +1058,12 @@ export class Board {
       this.fx.screenFlash('#fff8dd', 0.75);
       this.fx.shake(26, 1);
       audio.reality();
-      this.game.onBossAbilityDamage(type, 45);
       await this.wait(650);
     }
+
+    // Direct impact damage is intentionally modest. Bosses take most of their
+    // damage from sustained matching, not from one button press.
+    this.game.onBossAbilityDamage(type, cells.size);
 
     const info = await this.clearAndAnimate(cells, { direct: true, power: { rocket: 1.2, mega: 2, lightning: 1, blackhole: 2, meteor: 2.4, reality: 4 }[type] || 1 });
     this.game.onClear({ ...info, combo: 1, triggered: [], source: type });

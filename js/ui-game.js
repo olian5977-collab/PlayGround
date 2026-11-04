@@ -155,7 +155,9 @@ export const gameUIMethods = {
       const p = POWERS[id];
       if (!p) continue;
       const locked = !unlocked.includes(id);
-      const spent = id === 'reality' && snapshot.usedReality;
+      const charges = snapshot.powerCharges?.[id];
+      const noCharges = !!p.charges && charges !== undefined && charges <= 0;
+      const spent = (id === 'reality' && snapshot.usedReality) || noCharges;
       const affordable = energy >= p.cost && !spent;
       btn.classList.toggle('locked', locked);
       btn.classList.toggle('disabled', !locked && !affordable && armed !== id);
@@ -164,8 +166,14 @@ export const gameUIMethods = {
       const cost = btn.querySelector('.pw-cost');
       if (cost) {
         cost.innerHTML = locked ? `LV ${p.unlock}`
+          : noCharges ? 'SPENT'
           : spent ? 'SPENT'
+          : p.charges ? `<b>${p.cost}</b> NRG · ${charges ?? p.charges}×`
           : `<b>${p.cost}</b> ENERGY`;
+      }
+      if (!locked) {
+        const chargeNote = p.charges ? ` · ${charges ?? 0} charges left` : '';
+        btn.title = `${p.name} — ${p.desc}${chargeNote}`;
       }
       const lock = btn.querySelector('.pw-lock');
       if (lock) lock.style.display = locked ? '' : 'none';

@@ -20,27 +20,27 @@ export const COLORS = [
 export const POWERS = {
   rocket: {
     id: 'rocket', name: 'Rocket', short: 'ROW BLASTER', cost: 35, unlock: 1,
-    desc: 'A guided warhead vaporises an entire row of the board.',
+    desc: 'A precision warhead clears a single row. No chain reaction.',
     color: '#ff9d4a', icon: 'rocket'
   },
   mega: {
     id: 'mega', name: 'Mega Bomb', short: 'AREA BLAST', cost: 55, unlock: 1,
-    desc: 'Detonates a 5x5 crater. Shatters seals and scorches bosses.',
+    desc: 'Detonates a compact 3x3 crater. Aim it where it matters.',
     color: '#ff4d6d', icon: 'bomb'
   },
   lightning: {
     id: 'lightning', name: 'Lightning Storm', short: 'CHAIN STRIKE', cost: 65, unlock: 4,
-    desc: 'Calls down nine bolts on the highest-value targets.',
+    desc: 'Calls down six bolts. Devastating to the board, resisted by bosses.',
     color: '#63d9ff', icon: 'bolt'
   },
   blackhole: {
     id: 'blackhole', name: 'Black Hole', short: 'GRAVITY WELL', cost: 75, unlock: 8,
-    desc: 'Collapses a 5x5 region, consuming crystals and obstacles.',
+    desc: 'Collapses a 3x3 gravity well, pulling nearby crystals toward the centre.',
     color: '#b48cff', icon: 'hole'
   },
   meteor: {
-    id: 'meteor', name: 'Meteor Strike', short: 'ORBITAL HIT', cost: 90, unlock: 16,
-    desc: 'Three meteors hammer the board and deal colossal boss damage.',
+    id: 'meteor', name: 'Meteor Strike', short: 'ORBITAL HIT', cost: 90, unlock: 16, charges: 2,
+    desc: 'One heavy meteor plus two stray impacts. Two charges per level.',
     color: '#ff7a3c', icon: 'meteor'
   },
   reality: {
