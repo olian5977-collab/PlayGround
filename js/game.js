@@ -48,8 +48,16 @@ const BOSS_ATTACKS = {
 };
 
 const ABILITY_BOSS_DAMAGE = {
-  rocket: 85, mega: 170, lightning: 120, blackhole: 220, meteor: 340, reality: 700
+  rocket: 38, mega: 70, lightning: 22, blackhole: 55, meteor: 90, reality: 180
 };
+
+const POWER_IDS = new Set(Object.keys(POWERS));
+
+// Bosses shrug off raw detonations. Matching crystals remains the reliable
+// source of damage; powers are precision tools, not instant-win buttons.
+const BOSS_EXPLOSION_RESIST = 0.42;
+const BOSS_SPECIAL_RESIST = 0.62;
+const BOSS_COMBO_RESIST = 0.8;
 
 export class Game {
   constructor(canvas, ui) {
@@ -76,6 +84,7 @@ export class Game {
     this.pendingPhase = false;
     this.pendingVictory = false;
     this.usedReality = false;
+    this.powerCharges = {};
     this.levelCoinsStart = 0;
     this.boosts = { energy: 0, moves: 0 };
     this._afterClear = null;
@@ -104,6 +113,8 @@ export class Game {
     this.processing = false;
     this.introActive = true;
     this.usedReality = false;
+    this.powerCharges = {};
+    for (const p of Object.values(POWERS)) if (p.charges) this.powerCharges[p.id] = p.charges;
     this.boosts = { energy: opts.startEnergy || 0, moves: opts.extraMoves || 0 };
     this.continueCount = 0;
     this.goals = level.goals.map(g => ({ ...g, progress: 0, done: false }));
@@ -225,8 +236,12 @@ export class Game {
         goal.progress = Math.min(goal.target, this.collect[goal.color] || 0);
       }
     }
-    // Energy
-    const energyGain = gems * 2 + obstacles * 4 + combo * 2 + (totems ? 10 : 0);
+    // Energy is earned by matching crystals. Power hits refund only a small
+    // amount so one ability cannot immediately pay for the next.
+    const isPowerClear = POWER_IDS.has(source);
+    const energyGain = isPowerClear
+      ? Math.round(gems * 0.5 + obstacles * 1 + totems * 3)
+      : gems * 2 + obstacles * 4 + combo * 2 + (totems ? 10 : 0);
     this.energy = clamp(this.energy + energyGain, 0, 100);
 
     // Boss damage
@@ -234,7 +249,10 @@ export class Game {
       const perGem = 7 + this.level.id * 0.32;
       let dmg = gems * perGem + obstacles * 18 + totems * 90 + specials * 28 + (combo > 1 ? combo * 12 : 0);
       if (source === 'match') dmg *= 1;
-      else dmg *= 0.85;
+      else if (source === 'combo') dmg *= BOSS_COMBO_RESIST;
+      else if (source === 'tap-special') dmg *= BOSS_SPECIAL_RESIST;
+      else if (isPowerClear) dmg *= BOSS_EXPLOSION_RESIST;
+      else dmg *= BOSS_SPECIAL_RESIST;
       this.dealBossDamage(dmg);
     }
 
@@ -261,9 +279,12 @@ export class Game {
   }
 
   onBossAbilityDamage(type, count) {
-    if (!this.boss) return;
-    const base = ABILITY_BOSS_DAMAGE[type] || 50;
-    this.dealBossDamage(base * (0.7 + count * 0.04));
+    if (!this.boss || this.bossHp <= 0) return;
+    const base = ABILITY_BOSS_DAMAGE[type] || 30;
+    // Tile count gives a small bonus but is capped so one ability can never
+    // erase a late-game boss in a single cast.
+    const scale = 1 + Math.min(12, Math.max(0, count - 1)) * 0.025;
+    this.dealBossDamage(base * scale);
   }
 
   onPowerImpact(type, info) {
@@ -381,6 +402,11 @@ export class Game {
       audio.invalid();
       return;
     }
+    if (power.charges && (this.powerCharges[type] || 0) <= 0) {
+      this.ui.toast(`${power.name} is spent for this level.`, 'energy');
+      audio.invalid();
+      return;
+    }
     if (this.energy < power.cost) {
       this.ui.toast(`Not enough surge energy — need ${power.cost}.`, 'energy');
       audio.invalid();
@@ -400,10 +426,16 @@ export class Game {
   async firePower(type, r, c) {
     const power = POWERS[type];
     if (!power) return;
+    if (power.charges && (this.powerCharges[type] || 0) <= 0) {
+      this.ui.toast(`${power.name} is spent for this level.`, 'energy');
+      audio.invalid();
+      return;
+    }
     if (this.energy < power.cost) { this.ui.toast('Not enough surge energy.', 'energy'); return; }
     if (type === 'reality' && this.usedReality) return;
     this.energy -= power.cost;
     if (type === 'reality') this.usedReality = true;
+    if (power.charges) this.powerCharges[type] = Math.max(0, (this.powerCharges[type] || 0) - 1);
     state.addStat('powersUsed', 1);
     this.processing = true;
     this.board.armedPower = null;
@@ -446,6 +478,7 @@ export class Game {
       bossMaxHp: this.bossMaxHp,
       phase: this.phase,
       usedReality: this.usedReality,
+      powerCharges: { ...this.powerCharges },
       unlockedPowers: state.data.unlockedPowers,
       turnCount: this.turnCount
     };

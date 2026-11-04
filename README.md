@@ -35,7 +35,8 @@ Open `http://localhost:4173/`.
 
 - 8×8 Match-3 board with cascades, rockets, bombs, lightning storms and Reality Breaker specials.
 - 50 hand-tuned levels across seven worlds, each with a three-phase boss and board attacks.
-- Six unlockable powers that spend Surge Energy instead of moves.
+- Six unlockable powers with compact, aimable effects. Meteor Strike is limited to two charges per level.
+- Bosses resist raw explosions, rewarding sustained matches and well-placed power hits.
 - Star economy, coins, daily rewards, achievements, artifacts and 3-star ratings.
 - The Reality Sanctuary: 15 restoration tasks across five rooms — including the Secret Laboratory and the Reality Core.
 - Procedural music for every dimension plus original impact, power and boss SFX.
