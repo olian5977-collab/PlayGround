@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#05090a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>LAST STAND: OUTBREAK</title>
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <canvas id="game-canvas" aria-label="Game viewport"></canvas>
+
+  <div id="boot-screen" class="screen">
+    <div class="boot-vignette"></div>
+    <div class="boot-content">
+      <div class="eyebrow">BLACKSITE-09 // CONTAINMENT FAILED</div>
+      <h1>LAST STAND<span>: OUTBREAK</span></h1>
+      <p class="tagline">Survive the outbreak. Hold the line. Reach the secret laboratory.</p>
+      <div class="boot-actions">
+        <button id="btn-deploy" class="primary-btn">DEPLOY</button>
+        <button id="btn-load-save" class="ghost-btn">CONTINUE SAVE</button>
+      </div>
+      <div id="save-status" class="save-status" role="status"></div>
+      <div class="boot-grid">
+        <div><b>MOVE</b><span>Left thumb</span></div>
+        <div><b>LOOK</b><span>Right side drag</span></div>
+        <div><b>FIRE</b><span>Hold fire button</span></div>
+        <div><b>INTERACT</b><span>Buy doors, perks, ammo</span></div>
+      </div>
+      <div class="boot-foot">
+        <button id="btn-settings-boot" class="mini-btn">GRAPHICS &amp; AUDIO</button>
+        <span id="boot-quality-label">AUTO QUALITY</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="rotate-overlay" class="screen hidden">
+    <div class="rotate-icon">▭</div>
+    <h2>ROTATE YOUR DEVICE</h2>
+    <p>LAST STAND: OUTBREAK is designed for landscape play.</p>
+  </div>
+
+  <div id="hud" class="hidden" aria-live="off">
+    <div class="hud-top-left">
+      <div class="brand-mini">BLACKSITE-09</div>
+      <div class="health-row">
+        <div class="health-bar"><div id="health-fill"></div></div>
+        <div id="health-text">100</div>
+      </div>
+      <div id="perk-list" class="perk-list"></div>
+      <div id="poison-badge" class="poison-badge hidden">TOXIN</div>
+    </div>
+
+    <div class="hud-top-center">
+      <div id="wave-label" class="wave-label">WAVE 0</div>
+      <div id="wave-sub" class="wave-sub">PREPARE</div>
+      <div id="wave-progress-wrap" class="wave-progress-wrap"><div id="wave-progress"></div></div>
+      <button id="btn-start-wave" class="start-wave-btn hidden">START WAVE</button>
+      <div id="boss-wrap" class="boss-wrap hidden">
+        <div class="boss-label">ARMORED BRUTE</div>
+        <div class="boss-bar"><div id="boss-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="hud-top-right">
+      <div class="points-box"><span class="points-icon">◆</span><span id="points-text">0</span></div>
+      <div class="top-buttons">
+        <button id="btn-sound" class="icon-btn" title="Toggle sound">♪</button>
+        <button id="btn-pause" class="icon-btn" title="Pause">II</button>
+      </div>
+    </div>
+
+    <div id="crosshair" class="crosshair">
+      <span class="ch-dot"></span>
+      <span class="ch-line ch-top"></span><span class="ch-line ch-bottom"></span>
+      <span class="ch-line ch-left"></span><span class="ch-line ch-right"></span>
+      <span id="hitmarker" class="hitmarker"></span>
+    </div>
+
+    <div id="interact-prompt" class="interact-prompt hidden">
+      <span id="interact-key">E</span>
+      <span id="interact-text">OPEN DOOR</span>
+      <span id="interact-cost">500</span>
+    </div>
+
+    <div id="notify-stack" class="notify-stack"></div>
+
+    <div id="touch-layer" class="touch-layer">
+      <div id="look-zone" class="look-zone"></div>
+      <div id="joystick" class="joystick"><div class="joy-ring"></div><div id="joy-knob" class="joy-knob"></div></div>
+
+      <div class="action-cluster">
+        <button id="btn-aim" class="act-btn small" data-action="aim">AIM</button>
+        <button id="btn-jump" class="act-btn small" data-action="jump">JUMP</button>
+        <button id="btn-crouch" class="act-btn small" data-action="crouch">CROUCH</button>
+        <button id="btn-reload" class="act-btn medium" data-action="reload">RELOAD</button>
+        <button id="btn-interact" class="act-btn medium" data-action="interact">USE</button>
+        <button id="btn-fire" class="act-btn fire" data-action="fire">FIRE</button>
+      </div>
+
+      <div class="left-actions">
+        <button id="btn-sprint" class="act-btn small" data-action="sprint">SPRINT</button>
+        <button id="btn-switch" class="act-btn small" data-action="switch">SWAP</button>
+      </div>
+    </div>
+
+    <div class="weapon-dock">
+      <div id="weapon-name">M1911</div>
+      <div id="weapon-slots" class="weapon-slots"></div>
+      <div class="ammo-row">
+        <span id="ammo-mag">8</span><span class="ammo-sep">/</span><span id="ammo-reserve">96</span>
+      </div>
+      <div id="reload-track" class="reload-track hidden"><div id="reload-fill"></div></div>
+      <div id="upgrade-badge" class="upgrade-badge hidden">PACK-A-PUNCH</div>
+    </div>
+
+    <div id="damage-vignette" class="damage-vignette"></div>
+    <div id="fps-badge" class="fps-badge">-- FPS</div>
+  </div>
+
+  <div id="pause-menu" class="screen modal hidden">
+    <div class="modal-panel">
+      <div class="eyebrow">TACTICAL PAUSE</div>
+      <h2>LAST STAND: OUTBREAK</h2>
+      <div class="menu-stats">
+        <div><span>WAVE</span><b id="pause-wave">1</b></div>
+        <div><span>POINTS</span><b id="pause-points">0</b></div>
+        <div><span>KILLS</span><b id="pause-kills">0</b></div>
+      </div>
+      <div class="settings-block">
+        <label>GRAPHICS QUALITY</label>
+        <div class="quality-row">
+          <button class="quality-btn" data-quality="low">LOW</button>
+          <button class="quality-btn" data-quality="medium">MEDIUM</button>
+          <button class="quality-btn" data-quality="high">HIGH</button>
+        </div>
+        <div id="quality-note" class="quality-note">Targets 30 FPS on mid-range devices.</div>
+        <label for="sensitivity">LOOK SENSITIVITY <b id="sens-value">1.0</b></label>
+        <input id="sensitivity" type="range" min="0.4" max="2.2" step="0.1" value="1" />
+        <div class="toggle-row">
+          <button id="btn-audio-toggle" class="ghost-btn">SOUND: ON</button>
+          <button id="btn-haptics-toggle" class="ghost-btn">HAPTICS: ON</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-resume" class="primary-btn">RESUME</button>
+        <button id="btn-save" class="ghost-btn">SAVE</button>
+        <button id="btn-restart" class="ghost-btn">RESTART RUN</button>
+        <button id="btn-quit" class="ghost-btn danger">QUIT TO MENU</button>
+      </div>
+      <div id="menu-status" class="save-status"></div>
+    </div>
+  </div>
+
+  <div id="gameover-screen" class="screen modal hidden">
+    <div class="modal-panel gameover-panel">
+      <div class="eyebrow danger-text">SIGNAL LOST</div>
+      <h2>YOU DIED</h2>
+      <div class="menu-stats">
+        <div><span>WAVE REACHED</span><b id="go-wave">1</b></div>
+        <div><span>KILLS</span><b id="go-kills">0</b></div>
+        <div><span>HEADSHOTS</span><b id="go-headshots">0</b></div>
+        <div><span>POINTS EARNED</span><b id="go-points">0</b></div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-retry" class="primary-btn">REDEPLOY</button>
+        <button id="btn-go-menu" class="ghost-btn">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
