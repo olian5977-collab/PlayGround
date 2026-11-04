@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Harvest Valley wheat and sun icon">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#89c4d2"/>
+      <stop offset="0.52" stop-color="#cfe6c2"/>
+      <stop offset="1" stop-color="#f7e8bd"/>
+    </linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#75a955"/>
+      <stop offset="1" stop-color="#3e703c"/>
+    </linearGradient>
+    <linearGradient id="hill2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#95be66"/>
+      <stop offset="1" stop-color="#5d9448"/>
+    </linearGradient>
+    <linearGradient id="grain" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe08a"/>
+      <stop offset="1" stop-color="#e2a52f"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff3b2"/>
+      <stop offset="0.65" stop-color="#f8c94f"/>
+      <stop offset="1" stop-color="#eca92e"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <circle cx="398" cy="128" r="70" fill="url(#sun)" opacity="0.95"/>
+  <circle cx="398" cy="128" r="98" fill="none" stroke="#ffe9a2" stroke-width="10" opacity="0.34"/>
+  <path d="M0 330c70-48 132-54 196-15 62 38 126 39 196-9 46-30 84-38 120-34v240H0Z" fill="url(#hill2)"/>
+  <path d="M0 386c88-40 160-38 226 2 72 44 164 31 286-35v159H0Z" fill="url(#hill)"/>
+  <g transform="translate(256 392)">
+    <path d="M0 60V-126" stroke="#f6d271" stroke-width="17" stroke-linecap="round"/>
+    <g fill="url(#grain)" stroke="#c28d27" stroke-width="5" stroke-linejoin="round">
+      <path d="M0-104c-54-9-84-44-88-92 51 0 82 31 88 92Z"/>
+      <path d="M0-104c54-9 84-44 88-92-51 0-82 31-88 92Z"/>
+      <path d="M0-34c-62-10-97-50-102-106 59 0 95 36 102 106Z"/>
+      <path d="M0-34c62-10 97-50 102-106-59 0-95 36-102 106Z"/>
+      <path d="M0 38c-62-10-97-50-102-106 59 0 95 36 102 106Z"/>
+      <path d="M0 38c62-10 97-50 102-106-59 0-95 36-102 106Z"/>
+    </g>
+    <path d="M-8 8c-44 8-70 34-78 70 42 2 70-20 78-70Z" fill="#5f9948"/>
+    <path d="M8 8c44 8 70 34 78 70-42 2-70-20-78-70Z" fill="#6ca951"/>
+  </g>
+  <path d="M0 438c96 18 178 16 256-6 92-26 178-22 256 6v74H0Z" fill="#315c3b" opacity="0.2"/>
+</svg>

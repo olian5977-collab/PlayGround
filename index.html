@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#315c3b">
+  <meta name="description" content="Harvest Valley — a complete pocket farming sim. Grow crops, fill town orders, and save the family farm before the season ends.">
+  <title>Harvest Valley — Pocket Farming</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-hoe" viewBox="0 0 32 32">
+        <path d="M20.8 4.2 27 10.4l-2.4 2.4-6.2-6.2 2.4-2.4Z" fill="#a87042"/>
+        <path d="m20.4 10.6 2.2 2.2L10 25.4l-2.2-2.2L20.4 10.6Z" fill="#c78d54"/>
+        <path d="M5.6 23c2.2-1.4 4.2-.7 5.4.5s1.9 3.2.5 5.4L4.4 29l1.2-6Z" fill="#8a98a3"/>
+        <path d="M7 25.3c1-.5 1.9-.2 2.4.4s.9 1.4.4 2.4l-4 .4 1.2-3.2Z" fill="#c3ccd2"/>
+      </symbol>
+      <symbol id="i-seed" viewBox="0 0 32 32">
+        <path d="M7.5 11.5h17l-1.8 15.2a2 2 0 0 1-2 1.8h-9.4a2 2 0 0 1-2-1.8L7.5 11.5Z" fill="#e4c58a"/>
+        <path d="M7.5 11.5h17l-.5 4.2h-16l-.5-4.2Z" fill="#c9a368"/>
+        <path d="M10 6.2c0-1.6 1.2-3 2.8-3.2 1.9-.3 3.2 1.1 3.2 2.8v2.2c0 1.5-1 2.8-2.5 3.1-1.9.4-3.5-1.1-3.5-3V6.2Z" fill="#7eb15b"/>
+        <path d="M17.2 4.5c1.5-.8 3.3.1 3.7 1.8.4 1.6-.6 3.2-2.2 3.6l-2.1.5-.7-2.6c-.3-1.5.1-2.6 1.3-3.3Z" fill="#5e9744"/>
+        <circle cx="13" cy="21" r="1.4" fill="#8a6a3d"/>
+        <circle cx="18.5" cy="24" r="1.2" fill="#8a6a3d"/>
+      </symbol>
+      <symbol id="i-water" viewBox="0 0 32 32">
+        <path d="M8 13.5h12.5v9.2a4.8 4.8 0 0 1-4.8 4.8h-2.9a4.8 4.8 0 0 1-4.8-4.8v-9.2Z" fill="#6c9fb5"/>
+        <path d="M8 12.3h12.5c1.3 0 2.4 1 2.4 2.4v1.2H5.6v-1.2c0-1.3 1-2.4 2.4-2.4Z" fill="#8ebccd"/>
+        <path d="M13.5 5.5h4v7.5h-4z" fill="#7fb1c4"/>
+        <path d="M15.5 4.1c1.8 0 3.3 1.4 3.3 3.2v.7h-6.6v-.7c0-1.8 1.5-3.2 3.3-3.2Z" fill="#4f849b"/>
+        <path d="M20.5 16.5c3.7 1.1 6 4 7 7.6-3.4-.2-6.2-2.1-7.7-5.3l.7-2.3Z" fill="#6c9fb5"/>
+        <path d="M6.3 21.4c1.2-1.8 3.4-2 4.7-.5 1 1.2.8 3-.5 4.1-1.3 1-3.3.7-4.3-.7l.1-2.9Z" fill="#9fcbd9" opacity=".9"/>
+      </symbol>
+      <symbol id="i-harvest" viewBox="0 0 32 32">
+        <path d="M5.5 13.5h21l-2.3 14.2a2 2 0 0 1-2 1.7H9.8a2 2 0 0 1-2-1.7L5.5 13.5Z" fill="#c58c4d"/>
+        <path d="M4.5 11.2h23v4.3h-23z" fill="#dca967"/>
+        <path d="M10 11V7.4c0-2.9 2.4-5.2 5.3-5.2h1.4c2.9 0 5.3 2.3 5.3 5.2V11h-3V7.4c0-1.3-1-2.3-2.3-2.3h-1.4c-1.3 0-2.3 1-2.3 2.3V11h-3Z" fill="#9c6b39"/>
+        <path d="M9.5 17.2c2.2 1 4.5 1 6.5-.2 2-1.2 4.2-1.2 6.4-.1" fill="none" stroke="#f2d19a" stroke-width="1.8" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-basket" viewBox="0 0 32 32">
+        <path d="M5.8 13h20.4l-2 12.3a2.4 2.4 0 0 1-2.4 2H10.2a2.4 2.4 0 0 1-2.4-2L5.8 13Z" fill="#c98d51"/>
+        <path d="M4.5 11.2h23v3.6h-23z" fill="#e0ac6c"/>
+        <path d="M11 11.2 8.6 27.3M21 11.2l2.4 16.1M16 11.2v16.1" stroke="#a9703c" stroke-width="1.5" opacity=".65"/>
+        <path d="M9.4 11c0-4 2.9-7 6.6-7s6.6 3 6.6 7" fill="none" stroke="#8f5f34" stroke-width="2.3" stroke-linecap="round"/>
+        <circle cx="13.5" cy="8" r="2.2" fill="#d95e45"/>
+        <circle cx="18.7" cy="6.8" r="2" fill="#7fa64d"/>
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 32 32">
+        <path d="M23.2 20.5A9.6 9.6 0 0 1 11.5 6.2a10.2 10.2 0 1 0 15.2 12.8c-1.2.6-2.4 1-3.5 1.5Z" fill="#f3dda0"/>
+        <circle cx="23.8" cy="9.6" r="1.5" fill="#f3dda0" opacity=".8"/>
+        <circle cx="27.4" cy="15.2" r="1" fill="#f3dda0" opacity=".65"/>
+      </symbol>
+      <symbol id="i-menu" viewBox="0 0 32 32">
+        <path d="M6 9h20M6 16h20M6 23h20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 32 32">
+        <path d="m8 8 16 16M24 8 8 24" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-sound" viewBox="0 0 32 32">
+        <path d="M5 12.5h5L18 6v20l-8-6.5H5v-7Z" fill="currentColor"/>
+        <path d="M22 11.5c2.5 2.4 2.5 6.6 0 9M25.5 8c4.5 4.5 4.5 11.5 0 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-mute" viewBox="0 0 32 32">
+        <path d="M5 12.5h5L18 6v20l-8-6.5H5v-7Z" fill="currentColor"/>
+        <path d="m22 12 7 7M29 12l-7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-wheat" viewBox="0 0 64 64">
+        <path d="M32 60V18" stroke="#e9bb52" stroke-width="4" stroke-linecap="round"/>
+        <path d="M32 26c-7-1-11-5-12-12 7 0 11 4 12 12Zm0 0c7-1 11-5 12-12-7 0-11 4-12 12Zm0 12c-7-1-11-5-12-12 7 0 11 4 12 12Zm0 0c7-1 11-5 12-12-7 0-11 4-12 12Zm0 12c-7-1-11-5-12-12 7 0 11 4 12 12Zm0 0c7-1 11-5 12-12-7 0-11 4-12 12Z" fill="#f0c65b"/>
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 32 32">
+        <circle cx="16" cy="16" r="6" fill="#f7c548"/>
+        <path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M25.2 6.8l-2.8 2.8M9.6 22.4l-2.8 2.8" stroke="#f1b42c" stroke-width="2.4" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-cloud" viewBox="0 0 32 32">
+        <path d="M8.6 24.5a5.6 5.6 0 0 1-.7-11.1 7.1 7.1 0 0 1 13.7-1.6 5 5 0 0 1 4.2 12.7H8.6Z" fill="#e8f2f4"/>
+        <path d="M8.6 24.5a5.6 5.6 0 0 1-.7-11.1 7.1 7.1 0 0 1 13.7-1.6 5 5 0 0 1 4.2 12.7H8.6Z" fill="none" stroke="#c3d8dc" stroke-width="1.6"/>
+      </symbol>
+      <symbol id="i-rain" viewBox="0 0 32 32">
+        <path d="M7.8 19.5a5 5 0 0 1-.6-9.9 6.3 6.3 0 0 1 12.2-1.5 4.5 4.5 0 0 1 3.7 11.4H7.8Z" fill="#dbe8ec"/>
+        <path d="M10 23.5 8.5 28M16 23.5 14.5 28M22 23.5 20.5 28" stroke="#6da3bb" stroke-width="2.2" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-storm" viewBox="0 0 32 32">
+        <path d="M7.8 18a5 5 0 0 1-.6-9.9A6.3 6.3 0 0 1 19.4 6.6 4.5 4.5 0 0 1 23.1 18H7.8Z" fill="#b9cbd2"/>
+        <path d="m17.1 19-5 7.5h4l-1.2 5 6.4-8.2h-4.2l1.8-4.3h-1.8Z" fill="#f6c447"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <main id="app">
+    <canvas id="game" aria-label="Farm scene. Drag to walk, or tap a garden plot to use the selected tool."></canvas>
+
+    <div id="hud" class="hud is-hidden" aria-hidden="true">
+      <header class="topbar">
+        <div class="hud-cluster">
+          <div class="money-chip" title="Coins">
+            <span class="coin" aria-hidden="true">$</span>
+            <b id="money">150</b>
+          </div>
+          <div class="day-chip" title="Day of the season">
+            <span>Day</span><b id="dayNum">1</b><small id="dayMax">/20</small>
+          </div>
+        </div>
+        <div class="hud-cluster">
+          <div id="weatherChip" class="weather-chip" title="Today's weather">
+            <svg id="weatherIcon" class="weather-icon" aria-hidden="true"><use href="#i-sun"></use></svg>
+            <span id="weatherName">Sunny</span>
+          </div>
+          <button id="marketBtn" class="icon-btn" aria-label="Open market">
+            <svg><use href="#i-basket"></use></svg>
+            <span id="orderBadge" class="badge is-hidden">0</span>
+          </button>
+          <button id="menuBtn" class="icon-btn" aria-label="Open menu">
+            <svg><use href="#i-menu"></use></svg>
+          </button>
+        </div>
+      </header>
+
+      <section class="goal-card" aria-label="Season goal">
+        <div class="goal-row">
+          <span class="goal-label">Season goal</span>
+          <b id="goalValue">$0 <span>/ $2,000</span></b>
+        </div>
+        <div class="bar"><i id="goalFill" style="width:0%"></i></div>
+        <p class="tip-line"><span class="tip-spark" aria-hidden="true">✦</span><span id="tipText">Select the hoe, then tap a plot to break ground.</span></p>
+      </section>
+
+      <div class="bottom-hud">
+        <div class="seed-row">
+          <button id="seedBtn" class="seed-chip" aria-label="Choose which seed to plant">
+            <span id="seedEmoji" class="seed-emoji">🌾</span>
+            <span class="seed-copy"><small>Planting</small><b id="seedName">Wheat</b></span>
+            <span id="seedCost" class="seed-price">$8</span>
+          </button>
+          <div class="energy-pill" aria-label="Energy">
+            <span class="bolt" aria-hidden="true">⚡</span>
+            <div class="energy-track"><i id="energyFill"></i></div>
+            <b id="energyText">100</b>
+          </div>
+        </div>
+        <div class="controls-row">
+          <nav class="tool-dock" aria-label="Farm tools">
+            <button class="tool is-active" data-tool="hoe" aria-label="Hoe — till soil (1)">
+              <svg><use href="#i-hoe"></use></svg><span>Hoe</span><kbd>1</kbd>
+            </button>
+            <button class="tool" data-tool="seed" aria-label="Seeds — plant a crop (2)">
+              <svg><use href="#i-seed"></use></svg><span>Plant</span><kbd>2</kbd>
+            </button>
+            <button class="tool" data-tool="water" aria-label="Watering can — water soil (3)">
+              <svg><use href="#i-water"></use></svg><span>Water</span><kbd>3</kbd>
+            </button>
+            <button class="tool" data-tool="harvest" aria-label="Basket — harvest a crop (4)">
+              <svg><use href="#i-harvest"></use></svg><span>Harvest</span><kbd>4</kbd>
+            </button>
+          </nav>
+          <button id="sleepBtn" class="sleep-btn" aria-label="End the day and sleep">
+            <svg><use href="#i-moon"></use></svg>
+            <span>Sleep</span>
+            <kbd>N</kbd>
+          </button>
+        </div>
+      </div>
+
+      <div id="moveHint" class="move-hint" aria-hidden="true"><span></span>Drag to walk</div>
+      <div id="joystick" class="joystick is-hidden" aria-hidden="true"><i></i></div>
+    </div>
+
+    <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+    <div id="floaters" class="floaters" aria-hidden="true"></div>
+
+    <div id="nightOverlay" class="night-overlay is-hidden" aria-hidden="true">
+      <div class="night-card">
+        <svg class="night-moon"><use href="#i-moon"></use></svg>
+        <p id="nightTitle">Good night, farmer</p>
+        <small id="nightSub">Crops grow while you rest…</small>
+      </div>
+    </div>
+
+    <section id="titleScreen" class="title-screen" aria-label="Harvest Valley title screen">
+      <div class="title-glow"></div>
+      <div class="title-card">
+        <div class="logo-lockup">
+          <svg class="logo-wheat" aria-hidden="true"><use href="#i-wheat"></use></svg>
+          <div>
+            <p class="eyebrow">A pocket-sized farming adventure</p>
+            <h1>Harvest<span>Valley</span></h1>
+          </div>
+        </div>
+        <p class="lede">Grow six kinds of crops, fill town orders, and earn <b>$2,000</b> before the season ends. The family farm is counting on you.</p>
+        <div class="title-actions">
+          <button id="startBtn" class="btn btn-primary btn-xl">Start Game</button>
+          <button id="howBtnTop" class="btn btn-soft">How to Play</button>
+        </div>
+        <p id="saveHint" class="save-hint is-hidden">A saved farm is waiting — Start Game continues where you left off.</p>
+        <div class="title-meta" aria-hidden="true">
+          <span>20 days</span><span>6 crops</span><span>1 cozy valley</span>
+        </div>
+      </div>
+      <div class="title-footer">
+        <span>Drag to walk</span><span>Tap a plot to work</span><span>Sleep to grow</span>
+      </div>
+    </section>
+
+    <div id="modalRoot" class="modal-root is-hidden">
+      <div class="modal-backdrop" data-close="true"></div>
+      <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="sheet-grip" aria-hidden="true"></div>
+        <header class="sheet-head">
+          <div>
+            <p class="eyebrow" id="modalEyebrow">Harvest Valley</p>
+            <h2 id="modalTitle">Market</h2>
+          </div>
+          <button class="sheet-close icon-btn" data-close="true" aria-label="Close">
+            <svg><use href="#i-close"></use></svg>
+          </button>
+        </header>
+        <div id="modalBody" class="sheet-body"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="game.js" defer></script>
+</body>
+</html>
