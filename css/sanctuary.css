@@ -1,0 +1,192 @@
+/* ══════════════════════════════════════════════════════════════════
+   REALITY SANCTUARY
+   ══════════════════════════════════════════════════════════════════ */
+.sanctuary-screen { padding-top: calc(62px + var(--safe-top)); }
+.small-title { font-size: clamp(22px, 2.8vw, 38px); }
+.sanctuary-wrap {
+  flex: 1 1 auto; min-height: 0; display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, .72fr);
+  gap: clamp(10px, 1.6vw, 22px); padding: 0 clamp(14px, 2.4vw, 30px);
+}
+.sanctuary-stage {
+  position: relative; border-radius: 18px; overflow: hidden; min-height: 0;
+  border: 1px solid var(--line-soft);
+  background:
+    radial-gradient(ellipse at 50% 100%, rgba(255,150,70,.16), transparent 58%),
+    radial-gradient(ellipse at 75% 18%, rgba(160,110,255,.12), transparent 42%),
+    linear-gradient(180deg, #080611, #100a1c 48%, #07040a);
+  box-shadow: inset 0 0 80px rgba(0,0,0,.55), 0 20px 60px rgba(0,0,0,.35);
+  isolation: isolate;
+}
+.sanc-sky {
+  position: absolute; inset: 0; z-index: 0;
+  background:
+    radial-gradient(1px 1px at 15% 20%, #fff, transparent 60%),
+    radial-gradient(1.5px 1.5px at 78% 12%, #ffe9b0, transparent 60%),
+    radial-gradient(1px 1px at 34% 44%, #fff, transparent 60%),
+    radial-gradient(1px 1px at 62% 30%, #c9a4ff, transparent 60%),
+    radial-gradient(1.5px 1.5px at 88% 58%, #fff, transparent 60%),
+    radial-gradient(1px 1px at 24% 68%, #ffd9a0, transparent 60%);
+  opacity: .65;
+}
+.sanc-moon {
+  position: absolute; z-index: 0; right: 11%; top: 10%; width: 16%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #fff7e0, #d9b66b 55%, #7a5520 100%);
+  box-shadow: 0 0 70px rgba(255,225,160,.28), inset -10px -12px 30px rgba(40,20,0,.45);
+  opacity: .8;
+}
+.sanc-aurora {
+  position: absolute; z-index: 0; inset: 0;
+  background: conic-gradient(from 210deg at 50% 100%, transparent 0 40%, rgba(255,190,90,.12) 45%, rgba(180,100,255,.08) 52%, transparent 60%);
+  filter: blur(18px); animation: auroraShift 20s ease-in-out infinite alternate;
+}
+@keyframes auroraShift { from { transform: translateX(-4%) rotate(-2deg); } to { transform: translateX(4%) rotate(2deg); } }
+.floating-isle {
+  position: absolute; z-index: 1; border-radius: 50% 50% 46% 46%;
+  background: linear-gradient(180deg, #221a30, #0b0811);
+  box-shadow: 0 14px 30px rgba(0,0,0,.5);
+  opacity: .7;
+}
+.isle-a { width: 12%; height: 3%; left: 4%; top: 34%; rotate: -8deg; animation: floatY 8s ease-in-out infinite; }
+.isle-b { width: 9%; height: 2%; right: 6%; top: 25%; rotate: 6deg; animation: floatY 10s ease-in-out infinite 1s; }
+.isle-c { width: 6%; height: 1.4%; left: 12%; top: 18%; animation: floatY 12s ease-in-out infinite 2s; }
+.mansion-svg {
+  position: absolute; z-index: 2; left: 50%; bottom: 2%; translate: -50% 0;
+  width: 94%; height: 94%; overflow: visible;
+  filter: drop-shadow(0 24px 40px rgba(0,0,0,.55));
+}
+.sanc-window rect, .sanc-window circle { transition: fill .5s ease, filter .5s ease; }
+.sanc-window.won rect, .sanc-window.won circle { fill: url(#windowGlow); filter: url(#sGlow); }
+.sanc-window.won { animation: windowFlicker 5s ease-in-out infinite; }
+@keyframes windowFlicker { 0%,100% { opacity: 1; } 45% { opacity: .82; } 50% { opacity: 1; } }
+.sanc-lamp circle { transition: fill .4s, filter .4s; }
+.sanc-lamp.on circle { fill: #ffcf7a; filter: url(#sGlow); }
+.sanc-garden, .sanc-core, .sanc-lab, .sanc-window { transition: opacity .8s ease; }
+.room-hotspots g { cursor: pointer; }
+.room-hotspot-ring {
+  fill: rgba(255,230,170,.02); stroke: rgba(255,225,160,.35); stroke-width: 1.5;
+  stroke-dasharray: 4 5; transition: .25s; transform-origin: center; transform-box: fill-box;
+}
+.room-hotspot-ring.active, .room-hotspots g:hover .room-hotspot-ring {
+  stroke: #ffe8a8; stroke-width: 2.2; fill: rgba(255,220,140,.09);
+  filter: drop-shadow(0 0 9px rgba(255,220,140,.7));
+}
+.room-hotspot-ring.pulse { animation: hotspotPulse 2.6s ease-in-out infinite; }
+@keyframes hotspotPulse { 0%,100% { stroke-opacity: .25; } 50% { stroke-opacity: .95; } }
+.room-hotspot-label {
+  fill: #f6eddb; font-size: 10px; font-family: Outfit, sans-serif; font-weight: 600;
+  letter-spacing: .18em; text-transform: uppercase; text-anchor: middle;
+  paint-order: stroke; stroke: rgba(3,2,6,.85); stroke-width: 3px;
+  opacity: .72; pointer-events: none;
+}
+.room-hotspot-check { fill: #55e0a3; font-size: 15px; text-anchor: middle; pointer-events: none; }
+.sanc-caption {
+  position: absolute; z-index: 3; bottom: 10px; left: 50%; translate: -50% 0;
+  font-size: 7px; letter-spacing: .3em; color: var(--muted); text-transform: uppercase;
+  display: flex; align-items: center; gap: 8px; white-space: nowrap;
+}
+.sanc-caption b { color: var(--gold); font-weight: 600; }
+.sanc-caption span { opacity: .4; }
+
+/* Side panel */
+.sanctuary-side {
+  min-height: 0; display: flex; flex-direction: column; gap: 10px;
+  border: 1px solid var(--line-soft); border-radius: 16px;
+  background: linear-gradient(155deg, rgba(25,19,36,.8), rgba(8,6,13,.9));
+  padding: clamp(12px, 1.4vw, 18px); overflow-y: auto;
+  box-shadow: 0 18px 50px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.04);
+}
+.sanctuary-side::-webkit-scrollbar { width: 4px; }
+.sanctuary-side::-webkit-scrollbar-thumb { background: rgba(232,187,99,.25); border-radius: 9px; }
+.sanctuary-room-head { display: flex; gap: 12px; align-items: flex-start; }
+.sanc-room-icon {
+  width: 46px; height: 46px; border-radius: 12px; flex: 0 0 auto; display: grid; place-items: center;
+  color: var(--gold); border: 1px solid var(--line);
+  background: radial-gradient(circle at 40% 30%, rgba(255,220,140,.16), rgba(0,0,0,.2));
+}
+.sanc-room-icon svg { width: 23px; height: 23px; }
+.sanc-room-name { font-family: var(--font-serif); font-size: 20px; font-weight: 700; letter-spacing: .04em; line-height: 1.1; }
+.sanc-room-sub { font-size: 9px; color: var(--muted); margin-top: 3px; letter-spacing: .03em; }
+.sanc-room-kicker { font-size: 7px; letter-spacing: .24em; color: var(--gold); margin-bottom: 4px; }
+.sanc-room-progress .progress-meta { margin-bottom: 5px; }
+.restore-list { display: flex; flex-direction: column; gap: 7px; }
+.sanc-task {
+  display: flex; gap: 10px; padding: 10px; border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.06); background: rgba(255,255,255,.02);
+  transition: .25s; position: relative; overflow: hidden;
+}
+.sanc-task.available { border-color: rgba(232,187,99,.16); background: rgba(232,187,99,.035); }
+.sanc-task.done { opacity: .7; border-color: rgba(85,224,163,.16); background: rgba(85,224,163,.03); }
+.sanc-task.locked { opacity: .45; }
+.sanc-task-index {
+  width: 20px; height: 20px; flex: 0 0 auto; border-radius: 50%; display: grid; place-items: center;
+  font-family: var(--font-serif); font-size: 9px; color: var(--gold);
+  border: 1px solid var(--line); background: rgba(0,0,0,.25);
+}
+.sanc-task.done .sanc-task-index { color: var(--good); border-color: rgba(85,224,163,.4); }
+.sanc-task-main { flex: 1; min-width: 0; }
+.sanc-task-name { font-size: 10px; font-weight: 600; letter-spacing: .02em; color: var(--ink); }
+.sanc-task-desc { font-size: 8px; line-height: 1.45; color: var(--muted); margin-top: 3px; }
+.sanc-task-cost { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 8px; color: var(--ink-dim); }
+.cost-chip { display: inline-flex; align-items: center; gap: 3px; }
+.cost-chip svg { width: 10px; height: 10px; }
+.cost-chip.stars svg { color: #ffe08a; } .cost-chip.coins svg { color: var(--gold); }
+.sanc-task .btn-restore {
+  align-self: center; flex: 0 0 auto; min-height: 28px; padding: 0 9px; font-size: 7px;
+  border-radius: 6px; letter-spacing: .12em;
+}
+.task-done-mark { color: var(--good); width: 18px; height: 18px; align-self: center; }
+.task-done-mark svg { width: 100%; height: 100%; }
+.sanc-room-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
+.room-tab {
+  position: relative; display: flex; align-items: center; gap: 5px; padding: 6px 9px; border-radius: 7px;
+  border: 1px solid rgba(255,255,255,.06); background: rgba(255,255,255,.02);
+  color: var(--muted); font-size: 7px; letter-spacing: .1em; text-transform: uppercase; transition: .2s;
+}
+.room-tab svg { width: 11px; height: 11px; }
+.room-tab:hover { color: var(--ink); border-color: rgba(255,255,255,.14); }
+.room-tab.active { color: var(--gold-bright); border-color: var(--line); background: rgba(232,187,99,.08); }
+.room-tab.locked { opacity: .35; }
+.room-tab.complete::after { content: ''; position: absolute; top: 3px; right: 3px; width: 4px; height: 4px; border-radius: 9px; background: var(--good); }
+.artifacts-block { margin-top: auto; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.05); }
+.artifact-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.artifact-slot {
+  aspect-ratio: 1; border-radius: 6px; display: grid; place-items: center;
+  border: 1px solid rgba(255,255,255,.06); background: rgba(0,0,0,.25); color: rgba(255,255,255,.12);
+}
+.artifact-slot svg { width: 14px; height: 14px; }
+.artifact-slot.got { color: var(--gold); border-color: rgba(232,187,99,.28); background: rgba(232,187,99,.08); box-shadow: 0 0 12px rgba(232,187,99,.12); }
+.sanctuary-footer {
+  flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  padding: 10px clamp(14px, 2.4vw, 30px) calc(10px + var(--safe-bottom));
+}
+.sanc-lore { font-family: var(--font-serif); font-size: 9px; font-style: italic; color: var(--muted); line-height: 1.5; }
+.sanc-stats { display: flex; gap: 18px; font-size: 7px; letter-spacing: .16em; color: var(--muted); text-transform: uppercase; white-space: nowrap; }
+.sanc-stats b { color: var(--ink); font-size: 12px; font-family: var(--font-serif); margin-right: 3px; }
+
+@media (max-width: 1000px) {
+  .sanctuary-wrap { grid-template-columns: minmax(0, 1.3fr) minmax(280px, .8fr); }
+  .sanc-room-name { font-size: 16px; }
+}
+@media (max-width: 900px) {
+  .sanctuary-screen { padding-top: calc(58px + var(--safe-top)); }
+  .sanctuary-wrap { display: flex; flex-direction: column; padding: 0 10px; gap: 8px; overflow-y: auto; }
+  .sanctuary-stage { flex: 0 0 auto; aspect-ratio: 1.25; min-height: 0; }
+  .sanctuary-side { flex: 0 0 auto; overflow: visible; padding: 12px; }
+  .sanctuary-footer { padding: 8px 14px calc(8px + var(--safe-bottom)); }
+  .sanc-lore { display: none; }
+  .sanc-stats { width: 100%; justify-content: center; }
+  .small-title { font-size: 21px; }
+  .sanctuary-head .map-head-stats { gap: 8px; }
+  .sanctuary-head .head-stat { font-size: 10px; }
+  .sanctuary-head .head-stat b { font-size: 12px; }
+  .artifacts-block { margin-top: 4px; }
+}
+@media (max-width: 520px) {
+  .sanctuary-head .world-subtitle { display: none; }
+  .sanctuary-head { align-items: flex-start; }
+  .sanctuary-stage { aspect-ratio: 1.1; }
+  .mansion-svg { width: 100%; height: 98%; }
+  .room-hotspot-label { font-size: 13px; }
+  .sanc-room-name { font-size: 15px; }
+}

@@ -16,3 +16,30 @@
 - 👤 [Explore the creator's projects](https://go.ondev.store/olian5977-collab).
 - 🌍 [Create with OMGithub](https://go.ondev.store/).
 <!-- omgithub:readme:end -->
+
+---
+
+## CHAOSSCAPES: THE LAST REALITY
+
+A cinematic, fully playable Match-3 adventure built with vanilla JavaScript, Canvas and the Web Audio API. No build step and no external runtime assets — all art, fonts, music and sound effects are local or generated procedurally.
+
+### Play
+
+```bash
+python3 -m http.server 4173
+```
+
+Open `http://localhost:4173/`.
+
+### Features
+
+- 8×8 Match-3 board with cascades, rockets, bombs, lightning storms and Reality Breaker specials.
+- 50 hand-tuned levels across seven worlds, each with a three-phase boss and board attacks.
+- Six unlockable powers that spend Surge Energy instead of moves.
+- Star economy, coins, daily rewards, achievements, artifacts and 3-star ratings.
+- The Reality Sanctuary: 15 restoration tasks across five rooms — including the Secret Laboratory and the Reality Core.
+- Procedural music for every dimension plus original impact, power and boss SFX.
+- Touch controls, pause/resume, world map, autosave, settings and audio controls.
+- Fully responsive desktop and mobile layout.
+
+Progress is saved automatically to `localStorage` under `chaosscapes.save.v2`.

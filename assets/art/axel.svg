@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 620" fill="none">
+  <defs>
+    <radialGradient id="halo" cx="50%" cy="42%" r="55%">
+      <stop offset="0" stop-color="#ffb347" stop-opacity=".2"/>
+      <stop offset=".55" stop-color="#ff6a2a" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#ff6a2a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="coat" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b2a34"/><stop offset=".45" stop-color="#241a22"/><stop offset="1" stop-color="#100b11"/>
+    </linearGradient>
+    <linearGradient id="coatLight" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6a4351" stop-opacity=".8"/><stop offset="1" stop-color="#2b1c26" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eab389"/><stop offset=".55" stop-color="#c4865e"/><stop offset="1" stop-color="#8f573c"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c8d2dd"/><stop offset=".4" stop-color="#68788c"/><stop offset="1" stop-color="#2a3648"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff3bd"/><stop offset=".45" stop-color="#e7b34a"/><stop offset="1" stop-color="#8a5a12"/>
+    </linearGradient>
+    <radialGradient id="core" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fffef2"/><stop offset=".35" stop-color="#ffe08a"/><stop offset=".68" stop-color="#ff9d3c"/><stop offset="1" stop-color="#ff5a2a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a2a29"/><stop offset="1" stop-color="#160f13"/>
+    </linearGradient>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="softGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="18" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <circle cx="230" cy="300" r="260" fill="url(#halo)"/>
+  <!-- floating embers -->
+  <g fill="#ffb347" opacity=".7">
+    <circle cx="72" cy="170" r="2.4"/><circle cx="402" cy="220" r="1.8"/><circle cx="96" cy="352" r="1.6"/>
+    <circle cx="386" cy="392" r="2.6"/><circle cx="56" cy="448" r="1.4"/><circle cx="410" cy="120" r="1.3"/>
+  </g>
+
+  <!-- shoulders / coat -->
+  <path d="M88 604 C90 488 110 418 162 386 L192 470 L230 452 L268 470 L298 386 C350 418 370 488 372 604 Z" fill="url(#coat)"/>
+  <path d="M88 604 C90 490 112 422 164 388 L184 452 L228 432 L272 432 L292 452 L296 388 C348 422 370 490 372 604 Z" fill="url(#coatLight)" opacity=".5"/>
+  <!-- inner shirt -->
+  <path d="M188 404 L230 458 L272 404 L262 604 L198 604 Z" fill="#171218"/>
+  <path d="M210 430 L230 470 L250 430 L244 604 L216 604 Z" fill="#0d0a0e"/>
+  <!-- collar -->
+  <path d="M168 382 L208 402 L230 444 L194 424 L156 394 Z" fill="#4a3038"/>
+  <path d="M292 382 L252 402 L230 444 L266 424 L304 394 Z" fill="#4a3038"/>
+
+  <!-- belts -->
+  <path d="M122 520 Q230 548 338 520 L342 548 Q230 578 118 548 Z" fill="#2a1b1a" stroke="#7a5a2a" stroke-width="2"/>
+  <rect x="206" y="516" width="48" height="40" rx="8" fill="url(#metal)" stroke="#a98b4a" stroke-width="2"/>
+  <circle cx="230" cy="536" r="9" fill="#ffb347" filter="url(#glow)"/>
+  <!-- harness straps -->
+  <path d="M170 396 L242 604" stroke="#5b3c3a" stroke-width="12" stroke-linecap="round"/>
+  <path d="M290 396 L218 604" stroke="#5b3c3a" stroke-width="12" stroke-linecap="round"/>
+  <path d="M176 398 L244 586" stroke="#9a6a3a" stroke-width="2" opacity=".6"/>
+  <path d="M284 398 L216 586" stroke="#9a6a3a" stroke-width="2" opacity=".6"/>
+  <!-- shoulder plates -->
+  <path d="M92 430 Q138 388 176 402 L192 466 Q142 470 98 500 Z" fill="#2d2332" stroke="#6c4b3c" stroke-width="3"/>
+  <path d="M368 430 Q322 388 284 402 L268 466 Q318 470 362 500 Z" fill="#2d2332" stroke="#6c4b3c" stroke-width="3"/>
+  <path d="M104 438 Q142 406 170 414" stroke="#c08a4a" stroke-width="2" opacity=".7"/>
+  <path d="M356 438 Q318 406 290 414" stroke="#c08a4a" stroke-width="2" opacity=".7"/>
+
+  <!-- neck -->
+  <path d="M196 338 L264 338 L272 404 Q230 428 188 404 Z" fill="url(#skin)"/>
+  <path d="M196 338 L264 338 L266 364 Q230 382 194 364 Z" fill="#8b533a" opacity=".55"/>
+
+  <!-- head -->
+  <path d="M178 204 Q178 138 230 130 Q282 138 282 204 L280 282 Q274 340 230 356 Q186 340 180 282 Z" fill="url(#skin)"/>
+  <!-- jaw shading -->
+  <path d="M190 286 Q230 356 270 286 Q270 330 230 348 Q190 330 190 286Z" fill="#8b533a" opacity=".35"/>
+  <!-- ears -->
+  <path d="M174 236 q-16 0-14 22 q2 20 18 18Z" fill="#b47655"/>
+  <path d="M286 236 q16 0 14 22 q-2 20-18 18Z" fill="#b47655"/>
+  <!-- hair -->
+  <path d="M168 220 Q156 148 204 116 Q252 86 300 128 Q322 168 298 216 L286 190 Q272 154 230 150 Q194 152 184 196 Z" fill="url(#hair)"/>
+  <path d="M168 220 Q160 178 182 152 Q162 186 176 232Z" fill="#160f13"/>
+  <path d="M292 212 Q312 170 288 138 Q320 176 300 228Z" fill="#160f13"/>
+  <path d="M196 136 Q232 106 276 128" stroke="#5a3f3a" stroke-width="3" opacity=".5" stroke-linecap="round"/>
+  <!-- brow scar -->
+  <path d="M262 214 l18 30" stroke="#8b4f3c" stroke-width="3" stroke-linecap="round"/>
+  <path d="M258 222 l14 6" stroke="#8b4f3c" stroke-width="2" stroke-linecap="round"/>
+  <!-- goggles pushed up -->
+  <g transform="translate(0,-8)">
+    <path d="M176 196 Q202 178 226 192" stroke="#3b2b28" stroke-width="8" stroke-linecap="round"/>
+    <path d="M284 196 Q258 178 234 192" stroke="#3b2b28" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="204" cy="194" r="30" fill="#1a1216" stroke="url(#gold)" stroke-width="5"/>
+    <circle cx="256" cy="194" r="30" fill="#1a1216" stroke="url(#gold)" stroke-width="5"/>
+    <circle cx="204" cy="194" r="23" fill="#233a44"/>
+    <circle cx="256" cy="194" r="23" fill="#233a44"/>
+    <path d="M188 184 q12-12 28-4" stroke="#9fe8ff" stroke-width="4" opacity=".7" stroke-linecap="round"/>
+    <path d="M240 184 q12-12 28-4" stroke="#9fe8ff" stroke-width="4" opacity=".7" stroke-linecap="round"/>
+    <path d="M230 194 h6" stroke="#c9963a" stroke-width="4"/>
+  </g>
+  <!-- eyes (under goggles) -->
+  <ellipse cx="203" cy="238" rx="16" ry="10" fill="#fff4e3"/>
+  <ellipse cx="257" cy="238" rx="16" ry="10" fill="#fff4e3"/>
+  <circle cx="205" cy="239" r="7" fill="#2e7f74"/>
+  <circle cx="255" cy="239" r="7" fill="#2e7f74"/>
+  <circle cx="205" cy="239" r="3" fill="#07100e"/>
+  <circle cx="255" cy="239" r="3" fill="#07100e"/>
+  <circle cx="207" cy="236" r="1.8" fill="#fff"/>
+  <circle cx="257" cy="236" r="1.8" fill="#fff"/>
+  <path d="M184 228 q19-12 38-2" stroke="#251715" stroke-width="3" stroke-linecap="round"/>
+  <path d="M238 226 q19-10 38 2" stroke="#251715" stroke-width="3" stroke-linecap="round"/>
+  <!-- nose -->
+  <path d="M228 244 Q224 264 232 270 L240 266" stroke="#9b6246" stroke-width="4" stroke-linecap="round"/>
+  <!-- mouth -->
+  <path d="M210 296 Q230 306 250 296" stroke="#7c4534" stroke-width="3" stroke-linecap="round"/>
+  <path d="M216 300 Q230 306 244 300" stroke="#eab389" stroke-width="1.6" opacity=".6"/>
+  <!-- stubble -->
+  <path d="M194 284 Q230 340 266 284" stroke="#6a4231" stroke-width="2" opacity=".28"/>
+  <!-- cyber ear piece -->
+  <path d="M286 232 q22 4 20 26 q-2 20-22 18" fill="none" stroke="#56657a" stroke-width="5"/>
+  <circle cx="298" cy="252" r="4" fill="#7be8ff" filter="url(#glow)"/>
+
+  <!-- RIGHT ARM forward with reality gauntlet -->
+  <path d="M306 452 Q346 430 376 442 Q412 456 426 496 L420 524 Q398 522 380 510 L350 520 Q322 506 302 492 Z" fill="url(#coat)"/>
+  <path d="M360 438 Q398 440 424 470 L446 512 Q430 532 404 522 L374 490 Z" fill="#2b2231" stroke="#6c4b3c" stroke-width="3"/>
+  <!-- gauntlet -->
+  <path d="M384 470 Q418 458 446 478 Q472 496 468 528 Q464 556 436 562 Q408 568 390 548 L376 510 Z" fill="url(#metal)" stroke="#8f6b36" stroke-width="3"/>
+  <path d="M392 480 Q420 470 442 486" stroke="#d9e5f2" stroke-width="3" opacity=".6"/>
+  <path d="M386 504 Q420 494 458 510" stroke="#d9e5f2" stroke-width="2" opacity=".35"/>
+  <circle cx="424" cy="526" r="26" fill="#2a160e" stroke="url(#gold)" stroke-width="4"/>
+  <circle cx="424" cy="526" r="24" fill="url(#core)" filter="url(#softGlow)"/>
+  <circle cx="424" cy="526" r="11" fill="#fffef2"/>
+  <!-- gauntlet runes -->
+  <path d="M396 546 l8 10 l8-10" stroke="#ffd27a" stroke-width="2" fill="none"/>
+  <path d="M446 500 l6 8 l6-8" stroke="#ffd27a" stroke-width="2" fill="none"/>
+  <!-- fingers -->
+  <path d="M458 540 q16 8 14 20 M446 552 q12 10 8 22" stroke="#6d7d90" stroke-width="8" stroke-linecap="round"/>
+  <!-- energy wisp -->
+  <path d="M424 486 q-18 12-8 28 q8 14 26 10" stroke="#ffcf7a" stroke-width="2" fill="none" opacity=".8"/>
+  <g fill="#ffe08a" opacity=".9">
+    <circle cx="454" cy="494" r="2.2"/><circle cx="400" cy="514" r="1.6"/><circle cx="440" cy="566" r="1.8"/>
+  </g>
+
+  <!-- left arm / wrench -->
+  <path d="M88 452 Q64 462 58 494 L66 530 Q82 540 98 526 L110 486 Z" fill="url(#coat)"/>
+  <path d="M76 502 q-4 24 6 36 q12 12 26 0" stroke="#3b2a34" stroke-width="16" stroke-linecap="round"/>
+  <!-- wrench strapped to back -->
+  <g transform="rotate(-16 340 400)" opacity=".9">
+    <rect x="336" y="340" width="12" height="120" rx="5" fill="url(#metal)" stroke="#8a6a3a" stroke-width="2"/>
+    <path d="M330 342 q-14-16 0-30 q14-12 28 0 q12 16 0 30 l-8-10 h-12Z" fill="url(#metal)" stroke="#8a6a3a" stroke-width="2"/>
+  </g>
+
+  <!-- coat tail glow edge -->
+  <path d="M106 590 Q150 610 198 600" stroke="#c98a45" stroke-width="1.5" opacity=".35"/>
+  <path d="M354 590 Q310 610 262 600" stroke="#c98a45" stroke-width="1.5" opacity=".35"/>
+</svg>
