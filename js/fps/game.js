@@ -1219,7 +1219,7 @@ export class Game {
     pz += this.gunKick * 0.065;
     py += this.gunKick * 0.018;
     this.gunRig.position.set(px, py, pz);
-    this.gunRig.rotation.set(-this.gunKick * 0.16 + this.swayY * 0.8, this.swayX * 1.2, roll - this.swayX * 0.8);
+    this.gunRig.rotation.set(-this.gunKick * 0.16 + this.swayY * 0.8, 0.3 * (1 - this.ads) + this.swayX * 1.2, roll - this.swayX * 0.8);
     this.gunKick *= Math.exp(-dt * 11);
 
     const model = this.gunModels[w.id];
