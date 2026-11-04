@@ -3,386 +3,205 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no, maximum-scale=1">
-<meta name="theme-color" content="#0a0710">
-<meta name="description" content="CHAOSSCAPES: THE LAST REALITY — a cinematic Match-3 adventure across seven shattered dimensions.">
-<title>CHAOSSCAPES: THE LAST REALITY</title>
-<link rel="preload" href="assets/fonts/cinzel-deco.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#14110e">
+<meta name="description" content="DUSTFALL: DEAD SANDS — a low-poly mobile-first zombie survival FPS set in a desert military stronghold.">
+<title>DUSTFALL // DEAD SANDS</title>
 <link rel="preload" href="assets/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/fps.css">
 </head>
 <body>
 <div id="app">
-  <div id="ambient" aria-hidden="true">
-    <div class="ambient-gradient"></div>
-    <canvas id="weather-canvas"></canvas>
-    <div class="ambient-vignette"></div>
-    <div class="ambient-grain"></div>
-    <div class="ambient-scanlines"></div>
-  </div>
+  <canvas id="game-canvas" aria-label="Game viewport"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="scanlines" aria-hidden="true"></div>
+  <div id="grain" aria-hidden="true"></div>
 
-  <header id="topbar" class="topbar">
-    <button class="brand" data-action="home" aria-label="Home">
-      <span class="brand-mark">✦</span>
-      <span class="brand-text">CHAOSSCAPES</span>
+  <!-- ══ HUD ══════════════════════════════════════════════════ -->
+  <div id="hud" class="hidden" aria-live="polite">
+    <div class="hud-top">
+      <div class="hud-brand">
+        <span class="hud-brand-mark">◆</span>
+        <span class="hud-brand-name">DUSTFALL</span>
+        <span class="hud-brand-sub">DEAD SANDS</span>
+      </div>
+      <div class="wave-block">
+        <span class="hud-label">WAVE</span>
+        <b id="wave-number">1</b>
+        <span id="wave-status">INCOMING</span>
+      </div>
+      <div class="points-block">
+        <span class="hud-label">POINTS</span>
+        <b id="points">500</b>
+        <span id="zombies-left">0 HOSTILES</span>
+      </div>
+    </div>
+
+    <div id="crosshair" aria-hidden="true">
+      <span class="ch ch-t"></span>
+      <span class="ch ch-b"></span>
+      <span class="ch ch-l"></span>
+      <span class="ch ch-r"></span>
+      <span class="ch-dot"></span>
+      <div id="hitmarker"><i></i><i></i><i></i><i></i></div>
+    </div>
+
+    <div id="health-block">
+      <div class="health-head">
+        <span class="hud-label">VITALS</span>
+        <span id="health-num">100</span>
+      </div>
+      <div class="health-track"><div id="health-fill"></div></div>
+      <div class="health-state" id="health-state">STABLE</div>
+    </div>
+
+    <div id="ammo-block">
+      <div class="weapon-name"><span id="weapon-class">SIDEARM</span><b id="weapon-name">M1911</b></div>
+      <div class="ammo-line"><b id="ammo-mag">8</b><span>/</span><span id="ammo-reserve">80</span></div>
+      <div class="reload-line"><span id="reload-label">READY</span><div class="reload-track"><div id="reload-fill"></div></div></div>
+    </div>
+
+    <button id="btn-buy" class="buy-prompt hidden" aria-label="Buy item">
+      <span id="buy-label">AMMO CACHE</span>
+      <b id="buy-price">400</b>
+      <small id="buy-hint">PRESS E</small>
     </button>
-    <div class="topbar-mid" id="topbar-mid"></div>
-    <div class="topbar-right">
-      <div class="wallet">
-        <div class="wallet-pill coin-pill"><span class="wallet-icon" data-icon="coin"></span><b id="coin-value">260</b></div>
-        <div class="wallet-pill star-pill"><span class="wallet-icon" data-icon="star"></span><b id="star-value">0</b></div>
-      </div>
-      <button class="icon-btn top-icon" data-action="daily" aria-label="Daily rewards"><span data-icon="calendar"></span><i class="notify-dot" id="daily-dot"></i></button>
-      <button class="icon-btn top-icon" data-action="achievements" aria-label="Achievements"><span data-icon="trophy"></span></button>
-      <button class="icon-btn top-icon" data-action="help" aria-label="How to play"><span data-icon="info"></span></button>
-      <button class="icon-btn top-icon" data-action="settings" aria-label="Settings"><span data-icon="gear"></span></button>
+
+    <div id="wave-banner" class="hidden">
+      <span id="banner-kicker">INCOMING</span>
+      <b id="banner-title">WAVE 1</b>
+      <small id="banner-sub">HOLD THE LINE</small>
     </div>
-  </header>
 
-  <main id="screens">
-    <!-- ══ HOME ══════════════════════════════════════════════════ -->
-    <section id="screen-home" class="screen home-screen">
-      <div class="home-orbit orbit-1"></div>
-      <div class="home-orbit orbit-2"></div>
-      <div class="home-runes" aria-hidden="true">
-        <span style="--x:8%;--y:18%;--d:0s">ᚱ</span><span style="--x:88%;--y:12%;--d:1.2s">ᛟ</span>
-        <span style="--x:78%;--y:72%;--d:2.4s">ᛉ</span><span style="--x:14%;--y:74%;--d:1.8s">ᛝ</span>
-      </div>
-      <div class="home-wrap">
-        <div class="home-copy">
-          <div class="eyebrow reveal-1"><span class="eyebrow-line"></span>THE SEVEN WORLDS ARE CALLING</div>
-          <div class="logo-lockup reveal-2">
-            <div class="logo-main"><span class="logo-chaos">CHAOS</span><span class="logo-scapes">SCAPES</span></div>
-            <div class="logo-sub"><i></i><span>THE LAST REALITY</span><i></i></div>
-          </div>
-          <p class="home-tagline reveal-3">The universe has shattered into <b>seven dimensions</b>. One engineer can rebuild it. Match crystals. Break reality. Bring the worlds home.</p>
-          <div class="home-actions reveal-4">
-            <button class="btn btn-primary btn-hero" data-action="play">
-              <span class="btn-shine"></span>
-              <span class="btn-icon" data-icon="play"></span>
-              <span class="btn-label"><small>CONTINUE THE MISSION</small><b id="home-play-label">ENTER THE CAMPAIGN</b></span>
-              <span class="btn-arrow">›</span>
-            </button>
-            <button class="btn btn-secondary btn-hero" data-action="sanctuary">
-              <span class="btn-icon" data-icon="home"></span>
-              <span class="btn-label"><small>REBUILD WHAT WAS LOST</small><b>THE REALITY SANCTUARY</b></span>
-            </button>
-            <div class="home-mini-actions">
-              <button class="btn-mini" data-action="daily"><span data-icon="calendar"></span><span>Daily</span></button>
-              <button class="btn-mini" data-action="achievements"><span data-icon="trophy"></span><span>Honors</span></button>
-              <button class="btn-mini" data-action="settings"><span data-icon="gear"></span><span>Settings</span></button>
-            </div>
-          </div>
-          <div class="home-progress reveal-5">
-            <div class="progress-meta"><span id="home-rank">LAST ENGINEER</span><span id="home-level">LEVEL 1 / 50</span></div>
-            <div class="progress-track"><div class="progress-fill" id="home-progress-fill"></div></div>
-            <div class="progress-stars"><span data-icon="star"></span><b id="home-stars">0</b> / 150 STARS COLLECTED</div>
-          </div>
-        </div>
-        <div class="home-hero reveal-3">
-          <div class="hero-halo"></div>
-          <div class="hero-portal"><div class="portal-ring r1"></div><div class="portal-ring r2"></div><div class="portal-ring r3"></div><div class="portal-core"></div></div>
-          <img src="assets/art/axel.svg" alt="Axel, the last engineer" class="axel-art">
-          <div class="hero-name"><span>AXEL</span><small>THE LAST ENGINEER</small></div>
-          <div class="hero-chip chip-1"><span data-icon="flame"></span>REALITY WELDER</div>
-          <div class="hero-chip chip-2"><span data-icon="spark"></span>CORE SYNC 87%</div>
-        </div>
-      </div>
-      <div class="home-footer">
-        <div class="footer-quote">“Every world is a promise. I intend to keep them all.”</div>
-        <div class="footer-credit">A MATCH-3 ADVENTURE · 50 LEVELS · 7 DIMENSIONS</div>
-      </div>
-    </section>
+    <div id="killfeed"></div>
 
-    <!-- ══ WORLD MAP ═════════════════════════════════════════════ -->
-    <section id="screen-map" class="screen map-screen">
-      <div class="page-head map-head">
-        <button class="btn btn-ghost btn-back" data-action="home"><span data-icon="back"></span>RETURN</button>
-        <div class="map-heading">
-          <div class="eyebrow">DIMENSION <span id="map-chapter">I</span> / VII</div>
-          <h2 class="world-title" id="map-world-name">INFERNO</h2>
-          <div class="world-subtitle" id="map-world-sub">The Cinder Throne</div>
-        </div>
-        <div class="map-head-stats">
-          <div class="head-stat"><span data-icon="star"></span><b id="map-stars">0</b><small>WORLD STARS</small></div>
-          <button class="btn btn-secondary btn-compact" data-action="sanctuary"><span data-icon="home"></span>SANCTUARY</button>
-        </div>
-      </div>
-
-      <div class="world-tabs" id="world-tabs" role="tablist"></div>
-
-      <div class="map-stage" id="map-stage">
-        <div class="map-sky"></div>
-        <div class="map-emblem" id="map-emblem"></div>
-        <div class="map-ridges ridge-back"></div>
-        <div class="map-ridges ridge-mid"></div>
-        <div class="map-ridges ridge-front"></div>
-        <div class="map-fog fog-a"></div><div class="map-fog fog-b"></div>
-        <div class="map-stars-bg" id="map-stars-bg"></div>
-        <svg class="map-path-svg" id="map-path-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <path id="map-path-shadow" d="" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="2.4" vector-effect="non-scaling-stroke"></path>
-          <path id="map-path-line" d="" fill="none" stroke="var(--glow)" stroke-width="1" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"></path>
-        </svg>
-        <div class="map-nodes" id="map-nodes"></div>
-        <div class="map-boss-card" id="map-boss-card">
-          <div class="boss-card-art"><canvas id="map-boss-canvas"></canvas><div class="boss-card-ring"></div></div>
-          <div class="boss-card-copy">
-            <div class="eyebrow">WORLD GUARDIAN</div>
-            <div class="boss-card-name" id="map-boss-name">IGNAR</div>
-            <div class="boss-card-title" id="map-boss-title">THE CINDER TYRANT</div>
-            <div class="boss-card-status" id="map-boss-status">AWAITING CHALLENGE</div>
-          </div>
-        </div>
-        <div class="map-legend"><span class="legend-dot"></span> Tap a node to view the mission</div>
-        <div class="map-tip" id="map-tip"></div>
-      </div>
-      <div class="map-footer">
-        <div class="map-lore" id="map-lore"></div>
-        <div class="map-progress-wrap"><div class="progress-meta"><span>WORLD RESTORATION</span><span id="map-world-progress-label">0 / 10</span></div><div class="progress-track small"><div class="progress-fill" id="map-world-progress"></div></div></div>
-      </div>
-    </section>
-
-    <!-- ══ GAME ══════════════════════════════════════════════════ -->
-    <section id="screen-game" class="screen game-screen">
-      <div class="game-backdrop" id="game-backdrop"></div>
-      <div class="game-vignette"></div>
-      <header class="game-hud">
-        <div class="game-hud-left">
-          <button class="icon-btn" data-action="pause" aria-label="Pause"><span data-icon="pause"></span></button>
-          <div class="game-title-wrap">
-            <div class="eyebrow" id="game-world-label">INFERNO</div>
-            <div class="game-level-label" id="game-level-label">LEVEL 1</div>
-          </div>
-        </div>
-        <div class="game-hud-center">
-          <div class="moves-orb" id="moves-orb">
-            <div class="moves-ring"></div>
-            <b id="moves-value">20</b><span>MOVES</span>
-          </div>
-          <div class="score-display">
-            <small>SCORE</small><b id="score-value">0</b>
-            <div class="score-gain" id="score-gain"></div>
-          </div>
-        </div>
-        <div class="game-hud-right">
-          <button class="icon-btn hint-btn" data-action="hint" aria-label="Show a hint"><span data-icon="spark"></span><span class="hint-label">HINT</span></button>
-          <button class="icon-btn" data-action="settings" aria-label="Settings"><span data-icon="gear"></span></button>
-        </div>
-      </header>
-
-      <div class="boss-zone" id="boss-zone" hidden>
-        <div class="boss-portrait-wrap">
-          <div class="boss-portrait-glow"></div>
-          <canvas id="boss-canvas"></canvas>
-          <div class="boss-phase-badge" id="boss-phase">PHASE I</div>
-        </div>
-        <div class="boss-info">
-          <div class="boss-info-head">
-            <div><div class="boss-name" id="boss-name">IGNAR</div><div class="boss-title" id="boss-title">THE CINDER TYRANT</div></div>
-            <div class="boss-hp-text"><span id="boss-hp-text">1500</span><small>HP</small></div>
-          </div>
-          <div class="boss-hp-track">
-            <div class="boss-hp-ghost" id="boss-hp-ghost"></div>
-            <div class="boss-hp-fill" id="boss-hp-fill"></div>
-            <div class="boss-hp-shine"></div>
-          </div>
-          <div class="boss-meta">
-            <div class="boss-phase-pips" id="boss-phase-pips"><i></i><i></i><i></i></div>
-            <div class="boss-quote" id="boss-quote">“You dare step into my furnace, little engineer?”</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="game-body" id="game-body">
-        <aside class="game-rail rail-left">
-          <div class="hud-panel goals-panel">
-            <div class="panel-cap"><span>OBJECTIVES</span><i></i></div>
-            <div class="goals-list" id="goals-list"></div>
-          </div>
-          <div class="hud-panel energy-panel">
-            <div class="panel-cap"><span>SURGE ENERGY</span><b id="energy-value">40</b></div>
-            <div class="energy-track"><div class="energy-fill" id="energy-fill"></div><div class="energy-ticks"></div></div>
-            <div class="energy-caption">Match to charge your powers</div>
-          </div>
-          <div class="combo-display" id="combo-display" aria-live="polite"></div>
-        </aside>
-
-        <div class="board-column">
-          <div class="board-frame" id="board-frame">
-            <div class="frame-corner fc-tl"></div><div class="frame-corner fc-tr"></div>
-            <div class="frame-corner fc-bl"></div><div class="frame-corner fc-br"></div>
-            <div class="board-canvas-wrap" id="board-canvas-wrap">
-              <canvas id="board-canvas" aria-label="Match-3 puzzle board"></canvas>
-              <div class="board-aim" id="board-aim"></div>
-              <div class="board-flash" id="board-flash"></div>
-            </div>
-            <div class="frame-gem fg-top"></div><div class="frame-gem fg-bottom"></div>
-          </div>
-          <div class="board-status" id="board-status"><span class="status-dot"></span><span id="board-status-text">SWAP OR TAP A CRYSTAL</span></div>
-        </div>
-
-        <aside class="game-rail rail-right">
-          <div class="hud-panel powers-panel">
-            <div class="panel-cap"><span>REALITY POWERS</span><i></i></div>
-            <div class="power-grid" id="power-grid"></div>
-          </div>
-          <div class="hud-panel intel-panel">
-            <div class="panel-cap"><span>FIELD INTEL</span><i></i></div>
-            <div class="intel-text" id="intel-text">Crystals resonate with the Reality Core. Every match feeds it.</div>
-            <button class="text-link" data-action="help">How to play <span>›</span></button>
-          </div>
-        </aside>
-      </div>
-
-      <div class="powers-mobile" id="powers-mobile"></div>
-      <div class="game-toast-feed" id="game-toast-feed"></div>
-    </section>
-
-    <!-- ══ SANCTUARY ═════════════════════════════════════════════ -->
-    <section id="screen-sanctuary" class="screen sanctuary-screen">
-      <div class="page-head sanctuary-head">
-        <button class="btn btn-ghost btn-back" data-action="home"><span data-icon="back"></span>RETURN</button>
-        <div class="map-heading">
-          <div class="eyebrow">RECONSTRUCTION PROJECT</div>
-          <h2 class="world-title small-title">THE REALITY SANCTUARY</h2>
-          <div class="world-subtitle">A home at the seam of seven worlds</div>
-        </div>
-        <div class="map-head-stats">
-          <div class="head-stat"><span data-icon="star"></span><b id="sanc-stars">0</b><small>STARS</small></div>
-          <div class="head-stat"><span data-icon="coin"></span><b id="sanc-coins">0</b><small>COINS</small></div>
-        </div>
-      </div>
-
-      <div class="sanctuary-wrap">
-        <div class="sanctuary-stage" id="sanctuary-stage">
-          <div class="sanc-sky"></div>
-          <div class="sanc-moon"></div>
-          <div class="sanc-aurora"></div>
-          <div class="floating-isle isle-a"></div><div class="floating-isle isle-b"></div><div class="floating-isle isle-c"></div>
-          <svg class="mansion-svg" id="mansion-svg" viewBox="0 0 760 540" aria-label="The Reality Sanctuary">
-            <defs>
-              <linearGradient id="stone" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#2c2739"/><stop offset="0.5" stop-color="#1b1826"/><stop offset="1" stop-color="#0d0b14"/>
-              </linearGradient>
-              <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#4a3b63"/><stop offset="1" stop-color="#221a33"/>
-              </linearGradient>
-              <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#ffe9a8"/><stop offset="0.5" stop-color="#c9963a"/><stop offset="1" stop-color="#7a5216"/>
-              </linearGradient>
-              <radialGradient id="windowGlow"><stop offset="0" stop-color="#fff3c4"/><stop offset="0.55" stop-color="#ffbf5e"/><stop offset="1" stop-color="#9a4b12"/></radialGradient>
-              <radialGradient id="coreGlow"><stop offset="0" stop-color="#ffffff"/><stop offset="0.35" stop-color="#ffe9a0"/><stop offset="0.7" stop-color="#ff9d3c"/><stop offset="1" stop-color="rgba(255,120,40,0)"/></radialGradient>
-              <filter id="sGlow"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-            </defs>
-            <!-- floating island -->
-            <path d="M90 430 Q200 380 380 390 Q580 378 680 430 L620 470 Q470 450 360 468 Q230 448 150 468 Z" fill="#171320" stroke="#3c3155" stroke-width="2"/>
-            <path d="M170 432 Q260 414 380 420 Q520 412 600 438 L540 458 Q420 440 380 462 Q280 448 220 460 Z" fill="#100d18"/>
-            <!-- rock spires -->
-            <path d="M124 430 L140 300 L166 430Z" fill="#1a1526"/><path d="M640 430 L620 280 L600 430Z" fill="#1a1526"/>
-            <!-- main hall -->
-            <path d="M248 380 L248 226 Q380 168 512 226 L512 380 Z" fill="url(#stone)" stroke="#4a3f63" stroke-width="2"/>
-            <path d="M238 234 Q380 158 522 234 L508 252 Q380 182 252 252 Z" fill="url(#roof)" stroke="#5f4d7d" stroke-width="2"/>
-            <!-- left tower -->
-            <path d="M196 388 L196 244 L282 244 L282 388 Z" fill="url(#stone)" stroke="#443a5c" stroke-width="2"/>
-            <path d="M184 250 L239 196 L294 250 Z" fill="url(#roof)" stroke="#5f4d7d" stroke-width="2"/>
-            <!-- right tower -->
-            <path d="M478 388 L478 244 L564 244 L564 388 Z" fill="url(#stone)" stroke="#443a5c" stroke-width="2"/>
-            <path d="M466 250 L521 196 L576 250 Z" fill="url(#roof)" stroke="#5f4d7d" stroke-width="2"/>
-            <!-- central spire -->
-            <path d="M348 226 L348 150 L412 150 L412 226 Z" fill="url(#stone)" stroke="#4a3f63" stroke-width="2"/>
-            <path d="M338 156 L380 86 L422 156 Z" fill="url(#roof)" stroke="#6a5589" stroke-width="2"/>
-            <path d="M380 86 L380 54" stroke="url(#gold)" stroke-width="4"/><circle cx="380" cy="50" r="6" fill="#ffe9a8" filter="url(#sGlow)"/>
-            <!-- balcony -->
-            <path d="M300 260 L460 260 L460 276 L300 276 Z" fill="#241d36" stroke="#56456f"/>
-            <!-- door -->
-            <path d="M350 380 L350 300 Q380 278 410 300 L410 380 Z" fill="#0b0810" stroke="#6b4c2a" stroke-width="3"/>
-            <path d="M380 300 L380 380" stroke="#6b4c2a" stroke-width="2"/>
-            <!-- windows -->
-            <g class="sanc-window" data-window="hall"><rect x="283" y="292" width="28" height="46" rx="10" fill="#120e19" stroke="#6b4c2a" stroke-width="2"/><rect x="449" y="292" width="28" height="46" rx="10" fill="#120e19" stroke="#6b4c2a" stroke-width="2"/></g>
-            <g class="sanc-window" data-window="forge"><circle cx="239" cy="286" r="17" fill="#120e19" stroke="#6b4c2a" stroke-width="2"/><circle cx="521" cy="286" r="17" fill="#120e19" stroke="#6b4c2a" stroke-width="2"/></g>
-            <g class="sanc-window" data-window="archive"><rect x="207" y="330" width="22" height="36" rx="8" fill="#120e19" stroke="#6b4c2a" stroke-width="2"/><rect x="551" y="330" width="22" height="36" rx="8" fill="#120e19" stroke="#6b4c2a" stroke-width="2"/></g>
-            <g class="sanc-window" data-window="core"><circle cx="380" cy="194" r="19" fill="#120e19" stroke="#6b4c2a" stroke-width="2"/></g>
-            <g class="sanc-window" data-window="lab"><rect x="360" y="138" width="18" height="24" rx="6" fill="#120e19" stroke="#6b4c2a" stroke-width="2"/><rect x="382" y="138" width="18" height="24" rx="6" fill="#120e19" stroke="#6b4c2a" stroke-width="2"/></g>
-            <!-- lamps -->
-            <g class="sanc-lamp" data-lamp="hall"><circle cx="268" cy="388" r="5" fill="#3b304d"/><circle cx="492" cy="388" r="5" fill="#3b304d"/></g>
-            <!-- stair -->
-            <path d="M298 398 L462 398 L478 430 L282 430 Z" fill="#181322" stroke="#3f3454"/>
-            <path d="M298 398 L462 398" stroke="#4b3d61"/>
-            <!-- garden -->
-            <g class="sanc-garden" opacity="0">
-              <ellipse cx="380" cy="442" rx="200" ry="18" fill="#1c3324"/>
-              <g fill="#2e7a48">
-                <path d="M300 442 q-8-38 8-58 q12 26 4 58Z"/><path d="M450 444 q10-42-6-62 q-14 28-4 62Z"/>
-                <path d="M340 444 q-6-30 6-46 q10 22 2 46Z"/><path d="M414 444 q8-34-4-50 q-12 24-4 50Z"/>
-              </g>
-              <circle cx="380" cy="430" r="9" fill="#f3d06b" filter="url(#sGlow)"/>
-            </g>
-            <!-- reality core -->
-            <g class="sanc-core" opacity="0">
-              <circle cx="380" cy="200" r="30" fill="url(#coreGlow)" filter="url(#sGlow)"/>
-              <circle cx="380" cy="200" r="12" fill="#fffbe8"/>
-              <g stroke="#ffe08a" stroke-width="1" opacity=".7"><path d="M380 154v-20M380 266v-20M334 200h-20M446 200h-20M347 167l-14-14M427 247l-14-14M413 167l14-14M333 247l14-14"/></g>
-            </g>
-            <!-- observatory dome -->
-            <g class="sanc-lab" opacity="0">
-              <path d="M352 150 Q380 118 408 150Z" fill="#5f7a96" stroke="#9fc4dd"/>
-              <rect x="374" y="102" width="12" height="30" rx="5" fill="#9fc4dd"/>
-              <circle cx="380" cy="100" r="5" fill="#bff2ff" filter="url(#sGlow)"/>
-            </g>
-            <!-- hotspot rings -->
-            <g class="room-hotspots" id="room-hotspots"></g>
-          </svg>
-          <div class="sanc-caption">THE SANCTUARY <span>·</span> <b id="sanc-caption-text">DORMANT</b></div>
-        </div>
-
-        <aside class="sanctuary-side">
-          <div class="sanctuary-room-head">
-            <div class="sanc-room-icon" id="sanc-room-icon"></div>
-            <div><div class="eyebrow" id="sanc-room-kicker">ROOM I</div><div class="sanc-room-name" id="sanc-room-name">Grand Hall</div><div class="sanc-room-sub" id="sanc-room-sub">The first room to remember itself.</div></div>
-          </div>
-          <div class="sanc-room-progress"><div class="progress-meta"><span>RESTORATION</span><span id="sanc-room-progress-label">0 / 3</span></div><div class="progress-track small"><div class="progress-fill" id="sanc-room-progress"></div></div></div>
-          <div class="restore-list" id="restore-list"></div>
-          <div class="sanc-room-tabs" id="sanc-room-tabs"></div>
-          <div class="artifacts-block">
-            <div class="panel-cap"><span>WORLD FRAGMENTS</span><span id="artifact-count">0 / 7</span></div>
-            <div class="artifact-row" id="artifact-row"></div>
-          </div>
-        </aside>
-      </div>
-      <div class="sanctuary-footer">
-        <div class="sanc-lore" id="sanc-lore">Every star earned restores a piece of the Sanctuary. Rooms unlock as your legend grows.</div>
-        <div class="sanc-stats"><span><b id="sanc-restored">0</b> TASKS RESTORED</span><span><b id="sanc-rooms">0</b> ROOMS COMPLETE</span></div>
-      </div>
-    </section>
-  </main>
-
-  <div id="toast-root" class="toast-root"></div>
-  <div id="modal-root" class="modal-root"></div>
-
-  <div id="cinematic" class="cinematic" hidden>
-    <div class="cin-backdrop"></div>
-    <div class="cin-frame">
-      <div class="cin-ornament top"></div>
-      <div class="cin-art-wrap" id="cin-art-wrap"><canvas id="cin-canvas"></canvas><div class="cin-art-glow"></div></div>
-      <div class="cin-copy">
-        <div class="cin-eyebrow" id="cin-eyebrow">DIMENSION I</div>
-        <div class="cin-speaker" id="cin-speaker">IGNAR</div>
-        <div class="cin-title" id="cin-title">THE CINDER TYRANT</div>
-        <div class="cin-text" id="cin-text"></div>
-        <div class="cin-skip" id="cin-skip">TAP TO CONTINUE <span>›</span></div>
-      </div>
-      <div class="cin-ornament bottom"></div>
+    <div id="controller-indicator" class="hidden">
+      <span class="pad-dot"></span>
+      <span id="controller-name">XBOX CONTROLLER</span>
     </div>
-    <div class="cin-letterbox top"></div><div class="cin-letterbox bottom"></div>
+
+    <div id="mobile-controls">
+      <div id="look-zone" aria-label="Look area"></div>
+      <div id="joystick" aria-label="Movement joystick">
+        <div class="joystick-ring"></div>
+        <div id="joystick-knob"></div>
+        <span class="joystick-label">MOVE</span>
+      </div>
+      <div class="action-cluster">
+        <button id="btn-fire" class="action-btn fire-btn" aria-label="Fire"><span>FIRE</span></button>
+        <button id="btn-aim" class="action-btn aim-btn" aria-label="Aim down sights"><span>AIM</span></button>
+        <button id="btn-reload" class="action-btn small-btn" aria-label="Reload"><span>RELOAD</span></button>
+        <button id="btn-jump" class="action-btn small-btn" aria-label="Jump"><span>JUMP</span></button>
+        <button id="btn-switch" class="action-btn small-btn swap-btn" aria-label="Switch weapon"><span>SWAP</span></button>
+      </div>
+    </div>
+
+    <button id="pause-btn" class="icon-button" aria-label="Pause">II</button>
+    <div id="damage-flash"></div>
   </div>
 
-  <div id="screen-flash" class="screen-flash"></div>
-  <div id="loading" class="loading-screen">
-    <div class="load-mark">✦</div>
-    <div class="load-title">CHAOSSCAPES</div>
-    <div class="load-bar"><i></i></div>
-    <div class="load-sub">RECONSTRUCTING REALITY</div>
+  <!-- ══ START ═════════════════════════════════════════════════ -->
+  <section id="start-screen" class="overlay start-screen">
+    <div class="start-shade"></div>
+    <div class="start-grid"></div>
+    <div class="start-content">
+      <div class="start-eyebrow"><span></span> ORIGINAL LOW-POLY SURVIVAL FPS</div>
+      <h1 class="game-title"><span>DUST</span>FALL</h1>
+      <div class="game-subtitle"><i></i> DEAD SANDS <i></i></div>
+      <p class="start-tagline">
+        The last outpost is buried in sand and the dead are climbing out of it.
+        Hold the ruins, stack points, and buy enough firepower to see one more wave.
+      </p>
+      <div class="start-actions">
+        <button id="deploy-btn" class="deploy-btn"><span class="deploy-icon">▶</span><span>DEPLOY</span><i>→</i></button>
+        <div class="start-note">SINGLE PLAYER · LANDSCAPE · POINTER / TOUCH / GAMEPAD</div>
+      </div>
+      <div class="start-facts">
+        <div><b>04</b><span>buyable weapons</span></div>
+        <div><b>∞</b><span>escalating waves</span></div>
+        <div><b>01</b><span>desert stronghold</span></div>
+      </div>
+      <div class="start-controls">
+        <div class="control-col">
+          <span class="control-title">DESKTOP</span>
+          <div><kbd>WASD</kbd> move <kbd>MOUSE</kbd> aim <kbd>LMB</kbd> fire</div>
+          <div><kbd>R</kbd> reload <kbd>SPACE</kbd> jump <kbd>E</kbd> buy <kbd>ESC</kbd> pause</div>
+        </div>
+        <div class="control-col">
+          <span class="control-title">ANDROID / TOUCH</span>
+          <div>Left stick move · right drag look</div>
+          <div>Fire, aim, reload, jump, buy buttons</div>
+        </div>
+        <div class="control-col">
+          <span class="control-title">XBOX PAD</span>
+          <div>Sticks move / look · RT fire · LT aim</div>
+          <div>A jump · X reload · B buy · Y swap</div>
+        </div>
+      </div>
+    </div>
+    <div class="start-side">
+      <span class="side-tag">SECTOR 07</span>
+      <span class="side-line"></span>
+      <span class="side-tag">SANDSTORM ACTIVE</span>
+    </div>
+    <div class="start-build">PROTOTYPE BUILD // v0.1</div>
+  </section>
+
+  <!-- ══ PAUSE ═════════════════════════════════════════════════ -->
+  <section id="pause-screen" class="overlay panel-screen hidden">
+    <div class="modal-panel">
+      <div class="panel-kicker">TACTICAL HOLD</div>
+      <h2>PAUSED</h2>
+      <div class="panel-stats">
+        <div><span>WAVE</span><b id="pause-wave">1</b></div>
+        <div><span>POINTS</span><b id="pause-points">500</b></div>
+        <div><span>KILLS</span><b id="pause-kills">0</b></div>
+      </div>
+      <button id="resume-btn" class="panel-btn primary">RESUME</button>
+      <button id="restart-btn" class="panel-btn">RESTART RUN</button>
+      <div class="settings-row">
+        <label for="sens-slider">LOOK SENSITIVITY</label>
+        <input id="sens-slider" type="range" min="0.5" max="2" step="0.05" value="1">
+        <output id="sens-value">1.00</output>
+      </div>
+      <div class="settings-row">
+        <label for="vol-slider">VOLUME</label>
+        <input id="vol-slider" type="range" min="0" max="1" step="0.05" value="0.7">
+        <output id="vol-value">70</output>
+      </div>
+      <div class="panel-hint">ESC / START resumes · pointer lock is restored on resume</div>
+    </div>
+  </section>
+
+  <!-- ══ GAME OVER ═════════════════════════════════════════════ -->
+  <section id="gameover-screen" class="overlay panel-screen hidden">
+    <div class="modal-panel gameover-panel">
+      <div class="panel-kicker danger">SIGNAL LOST</div>
+      <h2>OVERRUN</h2>
+      <div class="final-wave">WAVE <b id="final-wave">1</b></div>
+      <div class="result-grid">
+        <div><span>KILLS</span><b id="final-kills">0</b></div>
+        <div><span>HEADSHOTS</span><b id="final-headshots">0</b></div>
+        <div><span>POINTS</span><b id="final-points">0</b></div>
+        <div><span>ACCURACY</span><b id="final-accuracy">0%</b></div>
+      </div>
+      <button id="retry-btn" class="panel-btn primary">REDEPLOY</button>
+      <button id="menu-btn" class="panel-btn">MAIN MENU</button>
+    </div>
+  </section>
+
+  <div id="rotate-overlay">
+    <div class="rotate-icon">▭</div>
+    <b>ROTATE TO LANDSCAPE</b>
+    <span>DUSTFALL is built for a horizontal screen.</span>
+  </div>
+
+  <div id="boot-screen">
+    <div class="boot-mark">◆</div>
+    <b>DUSTFALL</b>
+    <span>PREPARING THE DROP ZONE</span>
+    <div class="boot-bar"><i></i></div>
   </div>
 </div>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/fps/main.js"></script>
 </body>
 </html>
