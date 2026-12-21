@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>Pixel Peak</title>
+  <style>
+    :html, body { height: 100%; }
+    * { box-sizing: border-box; }
+    body { margin: 0; overflow: hidden; background: #77c7e8; font-family: "Trebuchet MS", Arial, sans-serif; color: #fff; }
+    canvas { display: block; width: 100vw; height: 100vh; image-rendering: pixelated; }
+    #hud { position: fixed; inset: 18px 24px auto; display: flex; justify-content: space-between; pointer-events: none; text-shadow: 3px 3px 0 #25334a; font-weight: 900; font-size: clamp(16px, 2.2vw, 28px); letter-spacing: 1px; z-index: 3; }
+    #hud span { display: block; }
+    #hud .label { font-size: .48em; letter-spacing: 2px; opacity: .85; }
+    #center { text-align: center; }
+    #controls { position: fixed; left: 0; right: 0; bottom: max(18px, env(safe-area-inset-bottom)); display: flex; justify-content: space-between; padding: 0 20px; pointer-events: none; z-index: 4; }
+    .pad { display: flex; gap: 10px; }
+    button { width: clamp(58px, 8vw, 78px); height: clamp(58px, 8vw, 78px); border: 3px solid rgba(255,255,255,.75); border-radius: 50%; background: rgba(28,79,110,.42); color: white; font-size: 28px; font-weight: 900; box-shadow: 0 5px 0 rgba(19,58,82,.35); pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent; }
+    button:active, button.active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(19,58,82,.35); background: rgba(255,255,255,.28); }
+    #jump { width: clamp(70px, 9vw, 88px); height: clamp(70px, 9vw, 88px); font-size: 20px; }
+    #start { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(480px, calc(100vw - 40px)); height: auto; border: 5px solid #fff2a8; border-radius: 18px; background: #ed5d47; box-shadow: 0 10px 0 #9e352e, 0 18px 40px rgba(27,72,94,.25); padding: 22px 28px 20px; font-size: clamp(22px, 4vw, 38px); z-index: 5; letter-spacing: 1px; }
+    #start small { display: block; margin-top: 8px; font-size: 14px; letter-spacing: 1px; }
+    @media (hover:hover) and (pointer:fine) { #controls { opacity: .15; } #controls:hover { opacity: 1; } }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="hud">
+    <div><span class="label">SCORE</span><span id="score">000000</span></div>
+    <div id="center"><span class="label">PIXEL PEAK</span><span>WORLD 1–1</span></div>
+    <div style="text-align:right"><span class="label">COINS</span><span id="coins">× 00</span></div>
+  </div>
+  <div id="controls">
+    <div class="pad"><button id="left" aria-label="Move left">◀</button><button id="right" aria-label="Move right">▶</button></div>
+    <button id="jump" aria-label="Jump">JUMP</button>
+  </div>
+  <button id="start">START RUN!<small>ARROWS / WASD + SPACE</small></button>
+  <script src="game.js"></script>
+</body>
+</html>
