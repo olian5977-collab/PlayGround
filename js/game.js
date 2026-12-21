@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three.module.min.js';
-import { buildWorld, setWorldAudioHooks, MAP } from './map.js';
+import { buildWorld, disposeWorld, setWorldAudioHooks, MAP } from './map.js';
 import { WEAPONS, getDef, makeWeaponInstance, buildWeaponModel } from './weapons.js';
 import { ZombieManager } from './zombies.js';
 import { Effects } from './effects.js';
@@ -9,7 +9,7 @@ import { glowTexture } from './textures.js';
 const SAVE_KEY = 'vertigo_deadfloor_v1';
 const DEFAULT_SETTINGS = {
   quality: 'medium', sensitivity: 1.0, hudScale: 1.0, leftHanded: false,
-  aimAssist: true, volume: 0.75, showFps: false
+  aimAssist: true, volume: 0.75, showFps: false, mapId: 'rooftop'
 };
 const PERK_INFO = {
   quickrevive: { name: 'Quick Revive', color: '#5ab0ff' },
@@ -82,7 +82,7 @@ export class Game {
     this.camera.add(this.flashlight);
     this.camera.add(this.flashlight.target);
 
-    this.world = buildWorld(this.scene, this.settings.quality);
+    this.world = buildWorld(this.scene, this.settings.quality, this.settings.mapId || 'rooftop');
     setWorldAudioHooks({ powerOn: () => {} });
     this.effects = new Effects(this);
     this.zombies = new ZombieManager(this);
@@ -132,8 +132,9 @@ export class Game {
   }
 
   makePlayer() {
+    const sp = (this.world && this.world.spawn) || MAP.SPAWN;
     return {
-      x: MAP.SPAWN.x, y: 0, z: MAP.SPAWN.z, yaw: MAP.SPAWN.yaw, pitch: 0,
+      x: sp.x, y: sp.y || 0, z: sp.z, yaw: sp.yaw || 0, pitch: 0,
       vy: 0, grounded: true, crouch: false, eyeY: 1.7, bobPhase: 0, bobAmt: 0, moveAmt: 0, stepT: 0,
       health: 100, maxHealth: 100, points: 500, score: 0,
       weapons: [makeWeaponInstance('m1911')], current: 0,
@@ -215,12 +216,41 @@ export class Game {
     audio.stopAmbient();
     this.camera.fov = 58;
     this.camera.updateProjectionMatrix();
-    this.camera.position.set(0, 10, 26);
-    this.camera.lookAt(0, 1.5, 2);
-    this.camera.rotation.z = 0;
+    this.positionMenuCamera(0);
     this.flashlight.intensity = 0;
     this.input.fire = false; this.input.moveX = 0; this.input.moveY = 0; this.input.interactHeld = false;
     if (this.ui) this.ui.showMenu(this);
+  }
+
+  selectMap(id) {
+    if (this.state !== 'menu' || !id || (this.world && this.world.id === id)) return;
+    for (const g of this.grenades) this.scene.remove(g.mesh);
+    this.grenades.length = 0;
+    for (const p of this.powerups) this.scene.remove(p.group);
+    this.powerups.length = 0;
+    this.zombies.reset();
+    this.effects.reset();
+    disposeWorld(this.scene, this.world);
+    this.settings.mapId = id;
+    this.world = buildWorld(this.scene, this.settings.quality, id);
+    setWorldAudioHooks({ powerOn: () => {} });
+    this.player = this.makePlayer();
+    this.world.reset();
+    this.menuT = 0;
+    this.positionMenuCamera(0);
+    this.save();
+    if (this.ui) this.ui.syncMapSelection(this);
+  }
+
+  positionMenuCamera(t = this.menuT) {
+    const mc = (this.world && this.world.menuCamera) || { radius: 27, height: 12.5, target: [0, 1.2, 2] };
+    const a = t * 0.09 + 0.6;
+    const r = mc.radius;
+    const x = mc.target[0] + Math.sin(a) * r;
+    const z = mc.target[2] + Math.cos(a) * r * 0.72;
+    this.camera.position.set(x, mc.height + Math.sin(a * 1.7) * 1.5, z);
+    this.camera.lookAt(mc.target[0], mc.target[1], mc.target[2]);
+    this.camera.rotation.z = 0;
   }
 
   startGame() {
@@ -392,12 +422,7 @@ export class Game {
   }
 
   updateMenuCamera(dt) {
-    const t = this.menuT * 0.09 + 0.6;
-    const r = 27;
-    const x = Math.sin(t) * r, z = 4 + Math.cos(t) * r * 0.72;
-    this.camera.position.set(x, 12.5 + Math.sin(t * 1.7) * 1.5, z);
-    this.camera.lookAt(0, 1.2, 2);
-    this.camera.rotation.z = 0;
+    this.positionMenuCamera(this.menuT);
   }
 
   updatePerformance(dt) {
@@ -1166,10 +1191,14 @@ export class Game {
   // ===================== ROUNDS / SPAWNING =====================
   chooseSpawnBarrier() {
     const world = this.world, p = this.player;
-    const spawnOpen = world.gates.door_spawn.open;
+    const spawnDoor = world.spawnDoor || world.gates.door_spawn;
+    const spawnOpen = spawnDoor ? spawnDoor.open : true;
     let pool;
-    if (!spawnOpen) pool = [world.gates.B_spawn_w, world.gates.B_spawn_e];
-    else pool = world.barriers.filter(b => Math.hypot(b.center.x - p.x, b.center.z - p.z) > 5.5);
+    if (!spawnOpen) {
+      pool = (world.spawnBarriers && world.spawnBarriers.length)
+        ? world.spawnBarriers
+        : [world.gates.B_spawn_w, world.gates.B_spawn_e].filter(Boolean);
+    } else pool = world.barriers.filter(b => Math.hypot(b.center.x - p.x, b.center.z - p.z) > 5.5);
     if (!pool.length) pool = world.barriers.slice();
     let cand = pool.filter(b => b !== this.lastBarrier);
     if (!cand.length) cand = pool;

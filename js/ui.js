@@ -1,5 +1,6 @@
 // HUD, menus, touch controls, keyboard/mouse bindings.
 // All DOM lives in index.html; this module wires behavior and keeps the HUD in sync.
+import { MAPS } from './map.js';
 
 const PERK_META = {
   quickrevive: { label: 'QUICK REVIVE', color: '#5ab0ff' },
@@ -23,6 +24,10 @@ export class UI {
     this.pauseEl = $('pause');
     this.gameoverEl = $('gameover');
     this.overlays = [this.menuEl, this.recordsEl, this.howtoEl, this.settingsEl, this.pauseEl, this.gameoverEl];
+    this.mapSelectEl = $('map-select');
+    this.mapDescEl = $('map-desc');
+    this.menuKickerEl = this.menuEl.querySelector('.title-kicker');
+    this._mapCards = new Map();
 
     // hud
     this.hudEl = $('hud');
@@ -177,6 +182,49 @@ export class UI {
   }
 
   // ===================== MENU / PANELS =====================
+  renderMapSelect() {
+    if (!this.mapSelectEl || this._mapCards.size) return;
+    for (const m of MAPS) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'map-card';
+      card.dataset.mapId = m.id;
+      card.style.setProperty('--map-accent', m.accent);
+      card.setAttribute('role', 'radio');
+      card.setAttribute('aria-checked', 'false');
+      const name = document.createElement('span');
+      name.className = 'map-card-name';
+      name.textContent = m.name;
+      const tag = document.createElement('span');
+      tag.className = 'map-card-tag';
+      tag.textContent = m.tag;
+      card.append(name, tag);
+      card.addEventListener('click', () => {
+        if (this.game.state !== 'menu') return;
+        this.game.selectMap(m.id);
+      });
+      this.mapSelectEl.appendChild(card);
+      this._mapCards.set(m.id, card);
+    }
+  }
+
+  syncMapSelection(game) {
+    this.renderMapSelect();
+    const id = (game.world && game.world.id) || (game.settings && game.settings.mapId) || MAPS[0].id;
+    for (const [mid, card] of this._mapCards) {
+      const active = mid === id;
+      card.classList.toggle('active', active);
+      card.setAttribute('aria-checked', active ? 'true' : 'false');
+    }
+    const def = MAPS.find(m => m.id === id) || MAPS[0];
+    if (this.mapDescEl) {
+      this.mapDescEl.innerHTML = `<b>${def.name}</b> · ${def.difficulty} — ${def.desc}`;
+    }
+    if (this.menuKickerEl) {
+      this.menuKickerEl.textContent = `${def.tag} // ${def.difficulty}`;
+    }
+  }
+
   showMenu(game) {
     this.hideAllOverlays();
     this.menuEl.classList.remove('hidden');
@@ -187,6 +235,7 @@ export class UI {
     this.resetTransient();
     this.resetInput();
     this.refreshRecords();
+    this.syncMapSelection(game);
   }
 
   onGameStart(game) {
