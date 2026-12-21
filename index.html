@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#05070d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Vertigo: Dead Floor - offline mobile-first 3D round-based zombie survival.">
+  <title>VERTIGO: DEAD FLOOR</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    window.addEventListener('error', function (e) {
+      var b = document.getElementById('boot');
+      if (b && !b.classList.contains('error')) {
+        b.classList.add('error');
+        b.textContent = 'ERROR: ' + (e.message || 'Failed to load game files');
+      }
+    });
+  </script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="game" aria-label="Game viewport"></canvas>
+
+    <div id="fx-vignette"></div>
+    <div id="fx-lowhealth"></div>
+    <div id="fx-damage"></div>
+
+    <!-- ================= HUD ================= -->
+    <div id="hud" class="hidden">
+      <div id="hud-top-left">
+        <div class="hud-row-top">
+          <div id="hud-round-wrap">
+            <div id="hud-round-label">ROUND</div>
+            <div id="hud-round">1</div>
+          </div>
+          <div id="hud-points-wrap">
+            <div id="hud-points-label">POINTS</div>
+            <div id="hud-points">500</div>
+            <div id="points-feed"></div>
+          </div>
+        </div>
+        <div id="hud-health-wrap">
+          <div class="hud-bar-head"><span>HEALTH</span><span id="hud-health-num">100</span></div>
+          <div id="hud-health-bar"><div id="hud-health-fill"></div></div>
+        </div>
+        <div id="hud-perks"></div>
+        <div id="hud-powerups"></div>
+      </div>
+
+      <div id="hud-top-right">
+        <div class="hud-row-top right">
+          <div id="fps" class="hidden">60 FPS</div>
+          <button id="btn-pause" class="icon-btn" aria-label="Pause game" title="Pause">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          </button>
+        </div>
+        <div id="hud-weapon-card">
+          <div id="hud-weapon-type">PISTOL</div>
+          <div id="hud-weapon-name">M1911</div>
+          <div id="hud-ammo"><span id="hud-ammo-mag">8</span><span class="ammo-sep">/</span><span id="hud-ammo-reserve">80</span></div>
+          <div id="hud-reload-bar" class="hidden"><div id="hud-reload-fill"></div></div>
+        </div>
+        <div id="hud-grenade-wrap">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v2l-1 1v1.2c2.3.9 4 3.1 4 5.8 0 3.6-2.7 6-6 6s-6-2.4-6-6c0-2.7 1.7-4.9 4-5.8V6L9 5V3zm1.5 2v.7l-.9.4C7.9 7 6.8 8.5 6.8 10.4 6.8 13 8.9 15 12 15s5.2-2 5.2-4.6c0-1.9-1.1-3.4-2.8-4.3l-.9-.4V5h-2z"/></svg>
+          <span id="hud-grenade-count">2</span>
+        </div>
+      </div>
+
+      <div id="hud-boss" class="hidden">
+        <div id="hud-boss-name">ABOMINATION</div>
+        <div id="hud-boss-bar"><div id="hud-boss-fill"></div></div>
+      </div>
+
+      <div id="crosshair">
+        <span class="ch ch-t"></span>
+        <span class="ch ch-b"></span>
+        <span class="ch ch-l"></span>
+        <span class="ch ch-r"></span>
+        <span class="ch-dot"></span>
+      </div>
+      <div id="hitmarker">
+        <span class="hm hm-1"></span><span class="hm hm-2"></span>
+        <span class="hm hm-3"></span><span class="hm hm-4"></span>
+      </div>
+
+      <div id="popup-feed"></div>
+
+      <div id="announce">
+        <div id="announce-title"></div>
+        <div id="announce-sub"></div>
+      </div>
+
+      <div id="round-banner">
+        <div id="round-banner-main">ROUND 1</div>
+        <div id="round-banner-sub"></div>
+      </div>
+
+      <div id="box-roll">
+        <div class="box-title">MYSTERY BOX</div>
+        <div id="box-roll-name">???</div>
+        <div id="box-roll-hint">ROLLING...</div>
+      </div>
+
+      <div id="hud-prompt" class="hidden">
+        <span id="hud-prompt-text"></span>
+        <span id="hud-prompt-key">F</span>
+      </div>
+
+      <div id="desktop-hint" class="hidden">
+        WASD move &bull; Mouse aim &bull; LMB fire &bull; RMB ADS &bull; R reload &bull; Space jump &bull; C crouch &bull; Q swap &bull; G grenade &bull; F interact &bull; Esc pause
+      </div>
+    </div>
+
+    <!-- ================= TOUCH CONTROLS ================= -->
+    <div id="touch-controls" class="hidden">
+      <div id="move-cluster">
+        <div id="joystick" aria-label="Movement joystick">
+          <div id="joystick-ring"></div>
+          <div id="joystick-knob"></div>
+        </div>
+        <button class="tbtn small" id="t-jump" aria-label="Jump">JUMP</button>
+        <button class="tbtn small" id="t-crouch" aria-label="Crouch">CROUCH</button>
+      </div>
+      <div id="action-cluster">
+        <button class="tbtn fire" id="t-fire" aria-label="Fire">FIRE</button>
+        <button class="tbtn medium" id="t-ads" aria-label="Aim down sights">ADS</button>
+        <button class="tbtn small" id="t-reload" aria-label="Reload">RELOAD</button>
+        <button class="tbtn small" id="t-switch" aria-label="Switch weapon">SWAP</button>
+        <button class="tbtn small" id="t-grenade" aria-label="Throw grenade">NADE</button>
+        <button class="tbtn medium" id="t-interact" aria-label="Interact">USE</button>
+      </div>
+    </div>
+
+    <!-- ================= MAIN MENU ================= -->
+    <div id="menu" class="overlay">
+      <div class="menu-content">
+        <div class="title-block">
+          <div class="title-kicker">VERTIGO CONSTRUCTION // FLOOR 63</div>
+          <h1 class="game-title">DEAD<span>FLOOR</span></h1>
+          <div class="title-sub">ROUND-BASED ZOMBIE SURVIVAL</div>
+        </div>
+        <div class="menu-buttons">
+          <button id="btn-play" class="btn btn-primary">START SURVIVAL</button>
+          <button id="btn-records" class="btn">RECORDS</button>
+          <button id="btn-settings" class="btn">SETTINGS</button>
+          <button id="btn-howto" class="btn">HOW TO PLAY</button>
+        </div>
+        <div class="menu-records-strip">
+          <div><span>HIGH SCORE</span><b id="menu-rec-high">0</b></div>
+          <div><span>BEST ROUND</span><b id="menu-rec-round">0</b></div>
+          <div><span>TOTAL KILLS</span><b id="menu-rec-kills">0</b></div>
+        </div>
+      </div>
+      <div class="menu-footer">OFFLINE &bull; SOLO &bull; TOUCH + KEYBOARD/MOUSE</div>
+    </div>
+
+    <!-- ================= RECORDS PANEL ================= -->
+    <div id="records" class="overlay panel hidden">
+      <div class="panel-card">
+        <div class="panel-kicker">SURVIVOR RECORDS</div>
+        <h2>STATISTICS</h2>
+        <div class="stats-grid">
+          <div><span>High Score</span><b id="rec-high">0</b></div>
+          <div><span>Highest Round</span><b id="rec-round">0</b></div>
+          <div><span>Total Kills</span><b id="rec-kills">0</b></div>
+          <div><span>Games Played</span><b id="rec-games">0</b></div>
+          <div><span>Best Kills (Single Game)</span><b id="rec-best-kills">0</b></div>
+        </div>
+        <div class="panel-buttons">
+          <button id="btn-records-close" class="btn btn-primary">BACK</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= HOW TO PLAY PANEL ================= -->
+    <div id="howto" class="overlay panel hidden">
+      <div class="panel-card wide">
+        <div class="panel-kicker">FIELD MANUAL</div>
+        <h2>HOW TO SURVIVE</h2>
+        <div class="howto-grid">
+          <div class="howto-col">
+            <h3>OBJECTIVE</h3>
+            <p>Survive endless waves of the infected across the Vertigo construction site. Each round brings more zombies, faster runners, and an <b>Abomination boss every 10 rounds</b>.</p>
+            <h3>POINTS &amp; ECONOMY</h3>
+            <p>Earn points for hits, kills, and rebuilding barricades. Spend them on doors, wall weapons, perks, the Mystery Box, and Pack-a-Punch.</p>
+            <h3>POWER &amp; MACHINES</h3>
+            <p>Reach <b>A Site</b> and flip the main breaker to power the elevator, ceiling lights, and <b>Pack-a-Punch</b> on the upper deck.</p>
+          </div>
+          <div class="howto-col">
+            <h3>TOUCH CONTROLS</h3>
+            <p>Left joystick moves (push fully forward to sprint). Drag anywhere on the view to aim. Use <b>FIRE</b>, <b>ADS</b>, <b>RELOAD</b>, <b>JUMP</b>, <b>CROUCH</b>, <b>SWAP</b>, <b>NADE</b>, and <b>USE</b>. Hold <b>USE</b> at a barricade to rebuild it.</p>
+            <h3>KEYBOARD &amp; MOUSE</h3>
+            <p><b>WASD</b> move &bull; <b>Mouse</b> aim (click view to capture) &bull; <b>LMB</b> fire &bull; <b>RMB</b> ADS &bull; <b>R</b> reload &bull; <b>Space</b> jump &bull; <b>C</b> crouch &bull; <b>Q</b> swap &bull; <b>G</b> grenade &bull; <b>F</b> interact &bull; <b>Esc</b> pause.</p>
+            <h3>TIPS</h3>
+            <p>Headshots deal bonus damage. Buy <b>Quick Revive</b> for a solo self-revive (up to 3). Power-ups drop from zombies: Max Ammo, Insta-Kill, Double Points, and Nuke.</p>
+          </div>
+        </div>
+        <div class="panel-buttons">
+          <button id="btn-howto-close" class="btn btn-primary">BACK</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= SETTINGS PANEL ================= -->
+    <div id="settings" class="overlay panel hidden">
+      <div class="panel-card wide">
+        <div class="panel-kicker">SYSTEM CONFIG</div>
+        <h2>SETTINGS</h2>
+        <div class="settings-list">
+          <div class="setting-row">
+            <label for="set-quality">Graphics Quality</label>
+            <select id="set-quality">
+              <option value="low">Low (Best Performance)</option>
+              <option value="medium">Medium (Balanced)</option>
+              <option value="high">High (Shadows + Detail)</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <label for="set-sens">Look Sensitivity <output id="set-sens-val">1.00</output></label>
+            <input type="range" id="set-sens" min="0.3" max="2.5" step="0.05" value="1">
+          </div>
+          <div class="setting-row">
+            <label for="set-hud">HUD Scale <output id="set-hud-val">100%</output></label>
+            <input type="range" id="set-hud" min="0.7" max="1.4" step="0.05" value="1">
+          </div>
+          <div class="setting-row">
+            <label for="set-vol">Master Volume <output id="set-vol-val">75%</output></label>
+            <input type="range" id="set-vol" min="0" max="1" step="0.05" value="0.75">
+          </div>
+          <div class="setting-row inline">
+            <label>Aim Assist</label>
+            <button id="set-aim" class="toggle" type="button" aria-pressed="true">ON</button>
+          </div>
+          <div class="setting-row inline">
+            <label>Left-Handed Controls</label>
+            <button id="set-left" class="toggle" type="button" aria-pressed="false">OFF</button>
+          </div>
+          <div class="setting-row inline">
+            <label>Show FPS Counter</label>
+            <button id="set-fps" class="toggle" type="button" aria-pressed="false">OFF</button>
+          </div>
+        </div>
+        <div class="panel-buttons">
+          <button id="btn-settings-close" class="btn btn-primary">DONE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= PAUSE PANEL ================= -->
+    <div id="pause" class="overlay panel hidden">
+      <div class="panel-card">
+        <div class="panel-kicker">PAUSED</div>
+        <h2>SURVIVAL SUSPENDED</h2>
+        <div class="stats-grid compact">
+          <div><span>Round</span><b id="pause-round">1</b></div>
+          <div><span>Points</span><b id="pause-points">500</b></div>
+          <div><span>Kills</span><b id="pause-kills">0</b></div>
+        </div>
+        <div class="panel-buttons">
+          <button id="btn-resume" class="btn btn-primary">RESUME</button>
+          <button id="btn-pause-settings" class="btn">SETTINGS</button>
+          <button id="btn-restart" class="btn">RESTART</button>
+          <button id="btn-quit" class="btn btn-danger">QUIT TO MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= GAME OVER PANEL ================= -->
+    <div id="gameover" class="overlay panel hidden">
+      <div class="panel-card gameover-card">
+        <div class="panel-kicker">SIGNAL LOST</div>
+        <h2 id="go-title">YOU DIED</h2>
+        <div id="go-newhigh" class="hidden">NEW HIGH SCORE</div>
+        <div class="stats-grid">
+          <div><span>Score</span><b id="go-score">0</b></div>
+          <div><span>Round Reached</span><b id="go-round">1</b></div>
+          <div><span>Kills</span><b id="go-kills">0</b></div>
+          <div><span>Rounds Survived</span><b id="go-survived">0</b></div>
+          <div><span>High Score</span><b id="go-high">0</b></div>
+          <div><span>Best Kills</span><b id="go-best-kills">0</b></div>
+        </div>
+        <div class="panel-buttons">
+          <button id="btn-retry" class="btn btn-primary">PLAY AGAIN</button>
+          <button id="btn-go-menu" class="btn">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="boot">LOADING FLOOR 63...</div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
