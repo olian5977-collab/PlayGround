@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f19">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Neon Dodge is a fast, minimalist arcade survival game. Dodge the red, catch the gold, survive the fall.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Neon Dodge — Arcade Survival</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f19'/%3E%3Cpath d='M32 10 53 51H11Z' fill='%232fc7ff' stroke='%23a9f3ff' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <span class="ambient__orb ambient__orb--blue"></span>
+    <span class="ambient__orb ambient__orb--red"></span>
+    <span class="ambient__orb ambient__orb--gold"></span>
+    <span class="ambient__ring"></span>
+  </div>
+
+  <p class="desk-meta desk-meta--tl" aria-hidden="true"><i></i>Neon Dodge / Endless Arcade</p>
+  <p class="desk-meta desk-meta--bl" aria-hidden="true">Drag · Dodge · Survive</p>
+  <p class="desk-meta desk-meta--br" aria-hidden="true">Portrait Arcade<br>Built for 60 FPS</p>
+
+  <main class="game" id="game" data-state="menu">
+    <canvas id="game-canvas" aria-label="Neon Dodge game field" role="img"></canvas>
+    <div class="fx-vignette" aria-hidden="true"></div>
+
+    <!-- In-game HUD (score + best appear while playing; sound stays available) -->
+    <div class="hud" id="hud">
+      <div class="hud__best" id="hud-best" aria-label="Best score">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2.8 14.5 9.5 21.2 12l-6.7 2.5L12 21.2l-2.5-6.7L2.8 12l6.7-2.5L12 2.8Z"/>
+        </svg>
+        <span class="hud__best-label">Best</span>
+        <span class="hud__best-value" id="hud-best-value">0</span>
+      </div>
+
+      <div class="hud__score" id="hud-score">
+        <span class="hud__score-label">Score</span>
+        <span class="hud__score-value" id="score-value">0</span>
+      </div>
+
+      <button class="sound-btn" id="sound-btn" type="button" aria-label="Mute sound" aria-pressed="false">
+        <svg class="sound-icon sound-icon--on" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9.4v5.2h3.3l4.4 3.6V5.8L7.3 9.4H4Z"/>
+          <path d="M15 9.2a4.1 4.1 0 0 1 0 5.6"/>
+          <path d="M17.8 6.5a8 8 0 0 1 0 11"/>
+        </svg>
+        <svg class="sound-icon sound-icon--off" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9.4v5.2h3.3l4.4 3.6V5.8L7.3 9.4H4Z"/>
+          <path d="m16 9.5 5 5m0-5-5 5"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Fades after the first touch or a few seconds -->
+    <div class="play-hint" id="play-hint" aria-hidden="true">
+      <span class="play-hint__chev">‹</span>
+      <span><b>Drag</b> to steer<i></i><b>Hold</b> a side</span>
+      <span class="play-hint__chev">›</span>
+    </div>
+
+    <!-- START SCREEN -->
+    <section class="screen screen--start" id="start-screen" aria-labelledby="game-title">
+      <header class="start-top">
+        <span><i class="status-dot"></i>Arcade / 01</span>
+        <span>Endless run</span>
+      </header>
+
+      <div class="start-main">
+        <svg class="emblem" viewBox="0 0 132 132" aria-hidden="true">
+          <defs>
+            <linearGradient id="em-tri" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#b6f5ff"/>
+              <stop offset=".48" stop-color="#35d4ff"/>
+              <stop offset="1" stop-color="#286bff"/>
+            </linearGradient>
+            <linearGradient id="em-hex" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#a6f0ff" stop-opacity=".62"/>
+              <stop offset=".52" stop-color="#4c86ff" stop-opacity=".2"/>
+              <stop offset="1" stop-color="#ff4263" stop-opacity=".42"/>
+            </linearGradient>
+            <radialGradient id="em-core" cx=".5" cy=".4" r=".7">
+              <stop stop-color="#19315c"/>
+              <stop offset="1" stop-color="#091224"/>
+            </radialGradient>
+          </defs>
+          <g class="emblem__orbit">
+            <circle cx="66" cy="66" r="60" fill="none" stroke="rgba(142,187,255,.27)" stroke-width="1.2" stroke-dasharray="2 8" stroke-linecap="round"/>
+            <ellipse cx="66" cy="66" rx="60" ry="27" transform="rotate(-32 66 66)" fill="none" stroke="rgba(101,171,255,.24)" stroke-width="1.1"/>
+            <circle cx="29" cy="25" r="3.1" fill="#8feaff"/>
+          </g>
+          <path d="M66 15 110 40.5v51L66 117 22 91.5v-51Z" fill="url(#em-core)" stroke="url(#em-hex)" stroke-width="2"/>
+          <path d="M66 26 102.5 46.5v39L66 106 29.5 85.5v-39Z" fill="none" stroke="rgba(126,164,244,.14)" stroke-width="1"/>
+          <path d="M66 15v12M66 105v12M22 66h10M100 66h10" stroke="rgba(148,184,247,.27)" stroke-width="1.4" stroke-linecap="round"/>
+          <g class="emblem__ship">
+            <path d="M66 36 95 94H37Z" fill="url(#em-tri)" stroke="#0b1c38" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M66 51 82.5 85.5h-33Z" fill="rgba(5,19,43,.72)" stroke="rgba(213,247,255,.45)" stroke-width="1.2" stroke-linejoin="round"/>
+            <circle cx="66" cy="72" r="3.3" fill="#effdff"/>
+          </g>
+          <g class="emblem__hazard">
+            <rect x="26" y="86" width="12" height="12" rx="1.5" transform="rotate(45 32 92)" fill="#ff3b5c" stroke="#ffd4dc" stroke-width="1.2"/>
+            <path d="M48 25h9l-2.2 8.5L49 39l-4.8-5.5Z" fill="#ff5574" stroke="#ffc9d4" stroke-width="1"/>
+          </g>
+          <g class="emblem__orb">
+            <circle cx="102" cy="37" r="12" fill="rgba(255,200,87,.13)"/>
+            <circle cx="102" cy="37" r="7.6" fill="none" stroke="rgba(255,200,87,.5)" stroke-width="1"/>
+            <circle cx="102" cy="37" r="4.6" fill="#ffd166"/>
+            <circle cx="100.2" cy="35.2" r="1.5" fill="#fff8e3"/>
+            <path d="M98 21l-4-6M107 23l2.5-6" stroke="rgba(255,200,87,.54)" stroke-width="1.2" stroke-linecap="round"/>
+          </g>
+        </svg>
+
+        <h1 class="logo" id="game-title" aria-label="Neon Dodge">
+          <span class="logo__top" aria-hidden="true">Neon</span>
+          <span class="logo__bottom" aria-hidden="true">Dodge</span>
+        </h1>
+
+        <p class="tagline">
+          <span>Dodge the <b class="tagline__red">red</b></span>
+          <i></i>
+          <span>Catch the <b class="tagline__gold">gold</b></span>
+        </p>
+
+        <div class="best-card" aria-label="Best score">
+          <span class="best-card__icon">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2.8 14.5 9.5 21.2 12l-6.7 2.5L12 21.2l-2.5-6.7L2.8 12l6.7-2.5L12 2.8Z"/>
+            </svg>
+          </span>
+          <span class="best-card__label">Best score</span>
+          <strong class="best-card__value" id="start-best">0</strong>
+        </div>
+
+        <button class="btn btn--primary" id="play-btn" type="button">
+          <span class="btn__label">Play</span>
+          <span class="btn__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="14" height="14"><path d="M8 5.3v13.4L19 12 8 5.3Z" fill="currentColor"/></svg>
+          </span>
+        </button>
+
+        <p class="control-note">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 12h16M7.5 8.5 4 12l3.5 3.5M16.5 8.5 20 12l-3.5 3.5"/>
+          </svg>
+          <span><b>Drag</b> to steer</span>
+          <i></i>
+          <span><b>Hold</b> left / right</span>
+        </p>
+      </div>
+
+      <footer class="start-foot" aria-hidden="true">
+        <span>One life</span><i></i><span>Endless fall</span><i></i><span>Survive</span>
+      </footer>
+    </section>
+
+    <!-- GAME OVER SCREEN -->
+    <section class="screen screen--over" id="over-screen" aria-labelledby="over-title" hidden>
+      <div class="over-main">
+        <span class="over-signal"><i></i>Signal lost</span>
+        <h2 class="over-title" id="over-title">Ship Down</h2>
+
+        <div class="over-card">
+          <div class="over-card__top">
+            <span class="over-card__label">Final score</span>
+            <span class="new-best" id="new-best" hidden>New best</span>
+          </div>
+          <strong class="over-score" id="final-score">0</strong>
+          <div class="over-card__rule"></div>
+          <div class="over-meta">
+            <span class="over-meta__best">Best <strong id="over-best">0</strong></span>
+            <span class="over-meta__stats" id="over-stats">Time 0s · Orbs 0</span>
+          </div>
+        </div>
+
+        <button class="btn btn--primary btn--retry" id="retry-btn" type="button">
+          <span class="btn__icon btn__icon--lead" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 12a8 8 0 1 1-2.35-5.65"/>
+              <path d="M20 4.6v5.1h-5.1"/>
+            </svg>
+          </span>
+          <span class="btn__label">Retry</span>
+        </button>
+
+        <p class="over-note">Tap, hold a side, or drag to steer</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="rotate-notice" role="status">
+    <svg viewBox="0 0 64 64" width="52" height="52" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="19" y="7" width="26" height="50" rx="6"/>
+      <path d="M27 50h10"/>
+      <path d="M49 25a22 22 0 0 1 5 9M53 39l1-5-4.7 1.5"/>
+    </svg>
+    <strong>Rotate to portrait</strong>
+    <span>Neon Dodge is built for vertical play.</span>
+  </div>
+
+  <script src="audio.js" defer></script>
+  <script src="game.js" defer></script>
+</body>
+</html>
