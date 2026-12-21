@@ -4,6 +4,7 @@ import {
   brickTexture, labelTexture, questionTexture, glowTexture, makeMat
 } from './textures.js';
 import { buildWeaponModel, getDef } from './weapons.js';
+import { buildMetro, buildDocks } from './maps.js';
 
 export const MAP = {
   X_MIN: -27, X_MAX: 27, Z_MIN: -22, Z_MAX: 22,
@@ -48,15 +49,17 @@ function addFloor(world, x1, x2, z1, z2, y, extra = {}) {
   return f;
 }
 
-function addRamp(world, x1, x2, zLow, zHigh, yLow, yHigh) {
-  // walkable surface from zHigh (yHigh) to zLow (yLow)
+function addRamp(world, x1, x2, zStart, zEnd, yStart, yEnd) {
+  // walkable sloped surface rising linearly from (zStart, yStart) to (zEnd, yEnd)
+  const z1 = Math.min(zStart, zEnd), z2 = Math.max(zStart, zEnd);
+  const span = zEnd - zStart;
   const f = {
-    x1, x2, z1: Math.min(zLow, zHigh), z2: Math.max(zLow, zHigh),
-    y: yLow,
+    x1, x2, z1, z2,
+    y: Math.min(yStart, yEnd),
     ramp: true,
     heightAt: (x, z) => {
-      const t = (zHigh - z) / (zHigh - zLow);
-      return yLow + THREE.MathUtils.clamp(t, 0, 1) * (yHigh - yLow);
+      const t = span === 0 ? 0 : (z - zStart) / span;
+      return yStart + THREE.MathUtils.clamp(t, 0, 1) * (yEnd - yStart);
     }
   };
   world.floors.push(f);
@@ -89,16 +92,28 @@ function labelPlane(world, parent, lines, opts = {}) {
   return m;
 }
 
-export function buildWorld(scene, quality = 'high') {
+function createWorld(scene, quality, def) {
   const world = {
-    scene, group: new THREE.Group(), colliders: [], floors: [], zones: [], gates: {},
+    scene, id: def.id, def, group: new THREE.Group(), skyGroup: new THREE.Group(),
+    colliders: [], floors: [], zones: [], gates: {},
     doors: [], barriers: [], interactables: [], detail: [], lights: [], lamps: [],
     quality, powered: false, powerLevel: 0, time: 0,
     elevator: null, box: null, pap: null, perks: [], powerSwitch: null,
-    moon: null, stars: null
+    moon: null, moonCore: null, stars: null, city: null,
+    deckY: MAP.DECK_Y,
+    spawn: { ...MAP.SPAWN },
+    bounds: { xMin: MAP.X_MIN, xMax: MAP.X_MAX, zMin: MAP.Z_MIN, zMax: MAP.Z_MAX },
+    deckNav: [], stairs: [], spawnDoor: null, spawnBarriers: [],
+    menuCamera: { radius: 27, height: 12.5, target: [0, 1.2, 2] },
+    emergencyLights: [], poweredLights: []
   };
   scene.add(world.group);
+  scene.add(world.skyGroup);
+  setupMaterials(world);
+  return world;
+}
 
+function setupMaterials(world) {
   const concrete = concreteTexture(7, '#3b3e43', 2, 2);
   const concreteDark = concreteTexture(31, '#2d3035', 2, 2);
   const brick = brickTexture();
@@ -124,6 +139,26 @@ export function buildWorld(scene, quality = 'high') {
   const matGlowGreen = new THREE.MeshBasicMaterial({ color: 0x6dff9b, toneMapped: false });
   const matGlowCyan = new THREE.MeshBasicMaterial({ color: 0x61ffe0, toneMapped: false });
   const matGlowYellow = new THREE.MeshBasicMaterial({ color: 0xffd45c, toneMapped: false });
+
+  world.textures = { concrete, concreteDark, brick, metal, metalDark, wood, hazard, floorTex };
+  world.materials = {
+    concrete: matConcrete, brick: matBrick, metal: matMetal, metalDark: matMetalDark, wood: matWood,
+    hazard: matHazard, dark: matDark, black: matBlack, sand: matSand, rust: matRust, orange: matOrange,
+    red: matRed, glowRed: matGlowRed, glowGreen: matGlowGreen, glowCyan: matGlowCyan, glowYellow: matGlowYellow
+  };
+  world.helpers = { meshBox, labelPlane, addCollider, addFloor, addRamp, tiled };
+}
+
+function buildRooftop(world, quality) {
+  const { meshBox, labelPlane, addCollider, addFloor, addRamp, tiled } = world.helpers;
+  const M = world.materials;
+  const concrete = world.textures.concrete;
+  const brick = world.textures.brick;
+  const floorTex = world.textures.floorTex;
+  const matConcrete = M.concrete, matBrick = M.brick, matMetal = M.metal, matMetalDark = M.metalDark;
+  const matWood = M.wood, matHazard = M.hazard, matDark = M.dark, matBlack = M.black;
+  const matSand = M.sand, matRust = M.rust, matOrange = M.orange, matRed = M.red;
+  const matGlowRed = M.glowRed, matGlowGreen = M.glowGreen, matGlowCyan = M.glowCyan, matGlowYellow = M.glowYellow;
 
   const floors = [
     { x1: -9, x2: 9, z1: 12.5, z2: 22, name: 'T ROOFTOP' },
@@ -327,19 +362,50 @@ export function buildWorld(scene, quality = 'high') {
     if (z2 <= -22) meshBox(world, world.group, w, 0.9, 0.35, matConcrete, (x1 + x2) / 2, 0.45, z1 + 0.1, { detail: true });
   }
 
-  // store common materials for later sections
-  world.materials = {
-    concrete: matConcrete, brick: matBrick, metal: matMetal, metalDark: matMetalDark, wood: matWood,
-    hazard: matHazard, dark: matDark, black: matBlack, sand: matSand, rust: matRust, orange: matOrange,
-    red: matRed, glowRed: matGlowRed, glowGreen: matGlowGreen, glowCyan: matGlowCyan, glowYellow: matGlowYellow
-  };
-  world.helpers = { meshBox, labelPlane, addCollider, addFloor, tiled };
+  world.deckNav = [
+    { x1: -27, x2: -14.6, z1: -6, z2: 3.2 },
+    { x1: 14.6, x2: 22.5, z1: -6, z2: 3.2 },
+    { x1: 22.5, x2: 26.5, z1: -1.5, z2: 3.2 },
+    { x1: 26.5, x2: 27, z1: -5.5, z2: -1.5 },
+    { x1: 22.5, x2: 26.5, z1: -6, z2: -5.5 }
+  ];
+  world.stairs = [
+    { x: -25, zTop: 3.2, zBottom: 8.4, yTop: deckY },
+    { x: 25, zTop: 3.2, zBottom: 8.4, yTop: deckY }
+  ];
+  world.menuCamera = { radius: 28, height: 13, target: [0, 1.2, 2] };
 
   buildGates(world);
+  world.spawnDoor = world.gates.door_spawn;
+  world.spawnBarriers = [world.gates.B_spawn_w, world.gates.B_spawn_e];
   buildProps(world);
   buildMachines(world);
   buildLighting(world, quality);
-  buildSky(scene, world, quality);
+  buildSky(world.scene, world, quality);
+}
+
+export const MAPS = [
+  {
+    id: 'rooftop', name: 'VERTIGO ROOFTOP', tag: 'CONSTRUCTION SITE', difficulty: 'STANDARD', accent: '#e0a63a',
+    desc: 'The original multi-level construction site. Rooftop spawn, twin staircases, upper decks, service lift and A/B bomb sites.',
+    build: buildRooftop
+  },
+  {
+    id: 'metro', name: 'METRO TERMINAL', tag: 'UNDERGROUND STATION', difficulty: 'TIGHT QUARTERS', accent: '#4fd1c5',
+    desc: 'Abandoned subway terminal with a central concourse, twin platforms, mezzanine decks and dark service tunnels.',
+    build: buildMetro
+  },
+  {
+    id: 'docks', name: 'CARGO DOCKS', tag: 'NIGHT HARBOR', difficulty: 'OPEN ARENA', accent: '#ff7a59',
+    desc: 'Sprawling harbor yard with warehouses, shipping containers, north pier and catwalk decks under sodium lights.',
+    build: buildDocks
+  }
+];
+
+export function buildWorld(scene, quality = 'high', mapId = 'rooftop') {
+  const def = MAPS.find(m => m.id === mapId) || MAPS[0];
+  const world = createWorld(scene, quality, def);
+  def.build(world, quality);
 
   world.setQuality = (q) => {
     world.quality = q;
@@ -365,6 +431,23 @@ export function buildWorld(scene, quality = 'high') {
   world.nav = buildNav(world);
 
   return world;
+}
+
+export function disposeWorld(scene, world) {
+  if (!world) return;
+  scene.remove(world.group);
+  scene.remove(world.skyGroup);
+  for (const l of world.lights) if (l.parent) l.parent.remove(l);
+  if (world.dirLight && world.dirLight.target && world.dirLight.target.parent) {
+    world.dirLight.target.parent.remove(world.dirLight.target);
+  }
+  const seen = new Set();
+  for (const root of [world.group, world.skyGroup]) {
+    root.traverse(o => {
+      if (o.geometry && !seen.has(o.geometry)) { seen.add(o.geometry); o.geometry.dispose(); }
+    });
+  }
+  if (world.stars && world.stars.geometry && !seen.has(world.stars.geometry)) world.stars.geometry.dispose();
 }
 
 // audio hook is injected by game to avoid import cycle
@@ -1024,6 +1107,7 @@ function buildLighting(world, quality) {
 }
 
 function buildSky(scene, world, quality) {
+  const sky = world.skyGroup;
   // stars
   const count = quality === 'low' ? 180 : 520;
   const pos = new Float32Array(count * 3);
@@ -1038,18 +1122,19 @@ function buildSky(scene, world, quality) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const stars = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0x9fb6de, size: 0.9, sizeAttenuation: true, fog: false, transparent: true, opacity: 0.8, depthWrite: false }));
-  scene.add(stars);
+  sky.add(stars);
   world.stars = stars;
 
   // moon
   const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture('#cfe0ff'), color: 0xbfd4ff, fog: false, transparent: true, opacity: 0.95, depthWrite: false }));
   moon.position.set(-70, 62, -115);
   moon.scale.set(34, 34, 1);
-  scene.add(moon);
+  sky.add(moon);
   const moonCore = new THREE.Mesh(new THREE.SphereGeometry(4.6, 16, 12), new THREE.MeshBasicMaterial({ color: 0xd8e4ff, fog: false, toneMapped: false }));
   moonCore.position.copy(moon.position);
-  scene.add(moonCore);
+  sky.add(moonCore);
   world.moon = moon;
+  world.moonCore = moonCore;
 
   // distant skyline silhouettes
   const city = new THREE.Group();
@@ -1078,7 +1163,7 @@ function buildSky(scene, world, quality) {
       }
     }
   }
-  scene.add(city);
+  sky.add(city);
   world.city = city;
 }
 
@@ -1309,16 +1394,6 @@ export function attachWorldQueries(world) {
 }
 
 // ================= NAVIGATION GRAPH =================
-const DECK_NAV = {
-  west: [{ x1: -27, x2: -14.6, z1: -6, z2: 3.2 }],
-  east: [
-    { x1: 14.6, x2: 22.5, z1: -6, z2: 3.2 },
-    { x1: 22.5, x2: 26.5, z1: -1.5, z2: 3.2 },
-    { x1: 26.5, x2: 27, z1: -5.5, z2: -1.5 },
-    { x1: 22.5, x2: 26.5, z1: -6, z2: -5.5 }
-  ]
-};
-
 function segAABB(x1, z1, x2, z2, minx, maxx, minz, maxz) {
   let tmin = 0, tmax = 1;
   const dx = x2 - x1, dz = z2 - z1;
@@ -1382,22 +1457,23 @@ class NavGraph {
     this.build();
   }
 
+  deckY() { return this.world.deckY ?? MAP.DECK_Y; }
+  bounds() { return this.world.bounds || { xMin: MAP.X_MIN, xMax: MAP.X_MAX, zMin: MAP.Z_MIN, zMax: MAP.Z_MAX }; }
+
   gkey(layer, ix, iz) { return layer + ':' + ix + ':' + iz; }
 
   walkable(layer, x, z) {
-    const y = layer === 0 ? 0 : MAP.DECK_Y;
+    const y = layer === 0 ? 0 : this.deckY();
     if (layer === 0) {
       let inside = false;
       for (const zn of this.world.zones) {
-        if (x > zn.x1 + 0.2 && x < zn.x2 - 0.2 && z > zn.z1 + 0.2 && z < zn.z2 - 0.2) { inside = true; break; }
+        if (x >= zn.x1 && x <= zn.x2 && z >= zn.z1 && z <= zn.z2) { inside = true; break; }
       }
       if (!inside) return false;
     } else {
       let inside = false;
-      for (const arr of [DECK_NAV.west, DECK_NAV.east]) {
-        for (const r of arr) {
-          if (x > r.x1 + 0.05 && x < r.x2 - 0.05 && z > r.z1 + 0.05 && z < r.z2 - 0.05) { inside = true; break; }
-        }
+      for (const r of (this.world.deckNav || [])) {
+        if (x >= r.x1 && x <= r.x2 && z >= r.z1 && z <= r.z2) { inside = true; break; }
       }
       if (!inside) return false;
     }
@@ -1411,7 +1487,7 @@ class NavGraph {
   }
 
   staticBlocked(n1, n2, layer) {
-    const y = layer === 0 ? 0 : MAP.DECK_Y;
+    const y = layer === 0 ? 0 : this.deckY();
     const lo = y + 0.3, hi = y + 1.72;
     for (const c of this.world.colliders) {
       if (c.gate || c.floor || c.lift) continue;
@@ -1444,11 +1520,14 @@ class NavGraph {
 
   build() {
     const S = 1.0;
+    const b = this.bounds();
+    this.nx = Math.ceil((b.xMax - b.xMin) / S);
+    this.nz = Math.ceil((b.zMax - b.zMin) / S);
     for (let layer = 0; layer <= 1; layer++) {
-      const y = layer === 0 ? 0 : MAP.DECK_Y;
-      for (let iz = 0; iz <= 44; iz++) {
-        for (let ix = 0; ix <= 54; ix++) {
-          const x = MAP.X_MIN + ix * S, z = MAP.Z_MIN + iz * S;
+      const y = layer === 0 ? 0 : this.deckY();
+      for (let iz = 0; iz <= this.nz; iz++) {
+        for (let ix = 0; ix <= this.nx; ix++) {
+          const x = b.xMin + ix * S, z = b.zMin + iz * S;
           if (this.walkable(layer, x, z)) {
             this.addNode(x, y, z, layer, this.gkey(layer, ix, iz));
           }
@@ -1457,8 +1536,8 @@ class NavGraph {
     }
     // connect grid neighbours
     for (let layer = 0; layer <= 1; layer++) {
-      for (let iz = 0; iz <= 44; iz++) {
-        for (let ix = 0; ix <= 54; ix++) {
+      for (let iz = 0; iz <= this.nz; iz++) {
+        for (let ix = 0; ix <= this.nx; ix++) {
           const a = this.grid.get(this.gkey(layer, ix, iz));
           if (!a) continue;
           const right = this.grid.get(this.gkey(layer, ix + 1, iz));
@@ -1469,25 +1548,29 @@ class NavGraph {
       }
     }
     // stairs: base <-> upper links
-    for (const cx of [-25, 25]) {
-      const base = this.findGridNode(0, cx, 8.0, 3);
-      const upper = this.findGridNode(1, cx, 3.0, 3);
+    for (const st of (this.world.stairs || [])) {
+      const len = st.zBottom - st.zTop;
+      if (len <= 0.1) continue;
+      const base = this.findGridNode(0, st.x, st.zBottom - 0.4, 3);
+      const upper = this.findGridNode(1, st.x, st.zTop + 0.2, 3);
       if (!base || !upper) continue;
       let prev = base;
-      for (let k = 0; k < 5; k++) {
-        const z = 7.4 - k * 1.0;
-        const y = THREE.MathUtils.clamp((8.4 - z) / 5.2 * MAP.DECK_Y, 0, MAP.DECK_Y);
-        const n = this.addNode(cx, y, z, 'stair');
-        this.stairNodes.push(n);
-        this.connect(prev, n);
-        prev = n;
+      const n = Math.max(3, Math.ceil(len / 1.0));
+      for (let k = 0; k < n; k++) {
+        const z = st.zBottom - 0.8 - (len - 1.4) * (k / (n - 1));
+        const y = THREE.MathUtils.clamp((st.zBottom - z) / len, 0, 1) * (st.yTop ?? this.deckY());
+        const node = this.addNode(st.x, y, z, 'stair');
+        this.stairNodes.push(node);
+        this.connect(prev, node);
+        prev = node;
       }
       this.connect(prev, upper);
     }
   }
 
   findGridNode(layer, x, z, maxRing = 3) {
-    const cx = Math.round((x - MAP.X_MIN) / 1), cz = Math.round((z - MAP.Z_MIN) / 1);
+    const b = this.bounds();
+    const cx = Math.round((x - b.xMin) / 1), cz = Math.round((z - b.zMin) / 1);
     let best = null, bd = 1e9;
     for (let dz = -maxRing; dz <= maxRing; dz++) for (let dx = -maxRing; dx <= maxRing; dx++) {
       const n = this.grid.get(this.gkey(layer, cx + dx, cz + dz));
@@ -1499,8 +1582,9 @@ class NavGraph {
   }
 
   nearest(x, z, y = 0) {
+    const deckY = this.deckY();
     // mid-stair heights prefer stair nodes
-    if (y > 0.3 && y < MAP.DECK_Y - 0.25) {
+    if (y > 0.3 && y < deckY - 0.25) {
       let best = null, bd = 1e9;
       for (const n of this.stairNodes) {
         const d = (n.x - x) ** 2 + (n.y - y) ** 2 + (n.z - z) ** 2;
@@ -1508,7 +1592,7 @@ class NavGraph {
       }
       if (best && bd < 4.5) return best;
     }
-    const layer = y > 2.0 ? 1 : 0;
+    const layer = y > deckY * 0.62 ? 1 : 0;
     return this.findGridNode(layer, x, z, 4);
   }
 

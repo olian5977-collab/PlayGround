@@ -17,7 +17,7 @@ On a phone, open the same URL over your local network (or install the page to th
 
 ## Features
 
-- **Arena:** Vertigo-inspired construction site with rooftop access, corridors, a service lift, barricades, locked doors, and moody lighting/fog.
+- **Arena / maps:** Three selectable playable maps — **Vertigo Rooftop** (the original multi-level construction site with upper decks, service lift and A/B sites), **Metro Terminal** (abandoned underground station with concourse, twin platforms, mezzanines and service tunnels), and **Cargo Docks** (open night-harbor yard with warehouses, shipping containers, north pier and catwalks). Each map has its own lighting, fog, props, staircases, doors, barricades, perks, wall buys, Mystery Box, power switch and Pack-a-Punch.
 - **Rounds:** Endless escalating waves, points economy, and an Abomination boss every 10 rounds (two bosses every 20).
 - **Weapons:** M1911, MP5, AK-47, M16, SPAS-12, RPD, and Ray Gun — via wall buys, the Mystery Box, and Pack-a-Punch upgrades.
 - **Machines & perks:** Power switch, Pack-a-Punch, elevator, Quick Revive (solo self-revive), Speed Cola, Double Tap, and Juggernog.
@@ -35,7 +35,8 @@ On a phone, open the same URL over your local network (or install the page to th
 - `index.html`, `css/style.css` — page shell, HUD, menus, and responsive touch layout.
 - `js/main.js` — bootstrap and render loop.
 - `js/game.js` — player, economy, rounds, interactions, and game flow.
-- `js/map.js` — arena geometry, machines, doors, lift, and world queries.
+- `js/map.js` — original Rooftop map, shared world queries, gates, lighting, and navigation graph.
+- `js/maps.js`, `js/maps-data.js` — shared arena builder and layout/theme data for Metro Terminal and Cargo Docks.
 - `js/zombies.js` — zombie AI, bosses, and pathing.
 - `js/weapons.js`, `js/effects.js`, `js/audio.js`, `js/textures.js` — procedural content.
 - `js/ui.js` — menus, HUD sync, touch controls, and input bindings.
