@@ -1,0 +1,27 @@
+{
+  "name": "Happy Farm: Ultimate Farmer",
+  "short_name": "Happy Farm",
+  "description": "A cheerful offline farm management adventure. Grow crops, care for animals, run factories, chase bears and deliver goods to market.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#245c30",
+  "theme_color": "#2f7a3b",
+  "lang": "en",
+  "categories": ["games", "simulation"],
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#2f7a3b">
+  <meta name="description" content="Happy Farm: Ultimate Farmer — a cheerful offline farm management adventure. Grow crops, care for animals, run factories, chase bears and deliver goods to market.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Happy Farm: Ultimate Farmer</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <div id="stage" class="stage" data-screen="boot">
+      <canvas id="game-canvas" class="game-canvas" width="1600" height="900" aria-label="Happy Farm game scene"></canvas>
+
+      <!-- ───────────── In-game HUD ───────────── -->
+      <div id="hud" class="hud is-hidden" aria-hidden="true">
+        <div class="hud-top">
+          <div class="hud-level">
+            <div class="hud-level-row">
+              <span id="hud-lv" class="hud-lv">Lv 1</span>
+              <span id="hud-level-name" class="hud-level-name">First Eggs</span>
+            </div>
+            <div class="hud-timer" id="hud-timer-wrap">
+              <span class="hud-timer-icon">⏱️</span>
+              <span id="hud-timer" class="hud-timer-val">04:00</span>
+              <span class="hud-timer-bar"><i id="hud-timer-fill"></i></span>
+            </div>
+          </div>
+
+          <div class="hud-coins" id="hud-coins" title="Coins">
+            <span class="hud-coin-icon">🪙</span>
+            <span id="hud-coins-val">0</span>
+          </div>
+
+          <button class="icon-btn hud-pause" type="button" data-act="pause" data-i18n-title="Pause" aria-label="Pause">
+            <span class="icon-glyph">⏸️</span>
+          </button>
+        </div>
+
+        <aside class="objectives-card" id="objectives-card" aria-label="Objectives">
+          <div class="objectives-head">
+            <span class="objectives-icon">🎯</span>
+            <span data-i18n="Objectives">Objectives</span>
+          </div>
+          <ul id="objectives-list" class="objectives-list"></ul>
+        </aside>
+
+        <div id="auto-chip" class="auto-chip is-hidden"></div>
+        <div id="paused-chip" class="paused-chip is-hidden">
+          <span class="paused-dot"></span><span data-i18n="Paused">Paused</span>
+        </div>
+
+        <div class="dock" id="dock" role="toolbar" aria-label="Farm controls">
+          <button class="dock-btn" type="button" data-act="open-shop">
+            <span class="dock-ico">🛒</span><span class="dock-label" data-i18n="Shop">Shop</span>
+          </button>
+          <button class="dock-btn" type="button" data-act="open-barn">
+            <span class="dock-ico">🏠</span><span class="dock-label" data-i18n="Barn">Barn</span>
+            <span class="dock-badge" id="badge-barn">0/30</span>
+          </button>
+          <button class="dock-btn" type="button" data-act="open-truck">
+            <span class="dock-ico">🚚</span><span class="dock-label" data-i18n="Truck">Truck</span>
+            <span class="dock-badge" id="badge-truck">0/6</span>
+          </button>
+          <button class="dock-btn" type="button" data-act="water-all">
+            <span class="dock-ico">💧</span><span class="dock-label" data-i18n="Water All">Water All</span>
+          </button>
+          <button class="dock-btn" type="button" data-act="feed-all">
+            <span class="dock-ico">🌿</span><span class="dock-label" data-i18n="Feed All">Feed All</span>
+            <span class="dock-badge dock-badge-hot is-hidden" id="badge-hungry">0</span>
+          </button>
+          <button class="dock-btn" type="button" data-act="open-cages">
+            <span class="dock-ico">🐻</span><span class="dock-label" data-i18n="Cages">Cages</span>
+            <span class="dock-badge" id="badge-cages">0/2</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ───────────── Menu & Map screens ───────────── -->
+      <div id="screen-menu" class="screen menu-screen is-hidden"></div>
+      <div id="screen-map" class="screen map-screen is-hidden"></div>
+
+      <!-- ───────────── Modals / panels ───────────── -->
+      <div id="overlay" class="overlay is-hidden" aria-live="off"></div>
+
+      <!-- ───────────── Toasts ───────────── -->
+      <div id="toasts" class="toasts" aria-live="polite"></div>
+
+      <!-- ───────────── Boot splash ───────────── -->
+      <div id="boot" class="boot">
+        <div class="boot-sun">🌻</div>
+        <div class="boot-title">Happy Farm</div>
+        <div class="boot-sub">ULTIMATE FARMER</div>
+        <div class="boot-bar"><i></i></div>
+      </div>
+    </div>
+
+    <!-- ───────────── Portrait rotate hint ───────────── -->
+    <div id="rotate-hint" class="rotate-hint" aria-hidden="true">
+      <div class="rotate-card">
+        <div class="rotate-art">
+          <span class="rotate-phone">📱</span>
+          <span class="rotate-arrow">↻</span>
+          <span class="rotate-sun">🌻</span>
+        </div>
+        <div class="rotate-logo">Happy Farm <b>ULTIMATE FARMER</b></div>
+        <div class="rotate-title">Rotate your device</div>
+        <div class="rotate-title es">Gira tu dispositivo</div>
+        <div class="rotate-text">Happy Farm is best played in landscape.</div>
+        <div class="rotate-text es">Happy Farm se juega mejor en horizontal.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────────── Scripts ───────────── -->
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/data/catalog.js"></script>
+  <script src="js/data/levels.js"></script>
+  <script src="js/game/layout.js"></script>
+  <script src="js/core/state.js"></script>
+  <script src="js/core/save.js"></script>
+  <script src="js/core/inventory.js"></script>
+  <script src="js/game/objectives.js"></script>
+  <script src="js/core/audio.js"></script>
+  <script src="js/game/art-common.js"></script>
+  <script src="js/game/art-bg.js"></script>
+  <script src="js/game/art-animals.js"></script>
+  <script src="js/game/art-buildings.js"></script>
+  <script src="js/game/sim.js"></script>
+  <script src="js/game/scene.js"></script>
+  <script src="js/ui/dom.js"></script>
+  <script src="js/ui/menu.js"></script>
+  <script src="js/ui/modals.js"></script>
+  <script src="js/ui/panels.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
