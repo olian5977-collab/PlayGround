@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Happy Farm: Ultimate Farmer">
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#b9f0ff"/>
+      <stop offset=".62" stop-color="#7bd4f5"/>
+      <stop offset="1" stop-color="#4fb5e6"/>
+    </radialGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8ddc6d"/>
+      <stop offset="1" stop-color="#3e9c49"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff7a66"/>
+      <stop offset="1" stop-color="#d8443c"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffdf4"/>
+      <stop offset="1" stop-color="#f2d9a6"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#sky)"/>
+  <circle cx="410" cy="104" r="54" fill="#ffe066" opacity=".95"/>
+  <circle cx="410" cy="104" r="72" fill="#ffe066" opacity=".25"/>
+  <path d="M0 330 Q120 262 260 316 Q390 364 512 300 V512 H0 Z" fill="url(#hill)"/>
+  <path d="M0 380 Q150 336 290 372 Q420 406 512 364 V512 H0 Z" fill="#379046"/>
+  <!-- barn -->
+  <rect x="126" y="206" width="212" height="152" rx="14" fill="url(#red)"/>
+  <path d="M108 222 L232 128 L356 222 Z" fill="#b8332e"/>
+  <path d="M126 222 L232 146 L338 222" fill="none" stroke="#fff4df" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="202" y="258" width="60" height="100" rx="8" fill="#fff4df"/>
+  <path d="M202 258 L262 358 M262 258 L202 358" stroke="#c7433c" stroke-width="10" stroke-linecap="round"/>
+  <rect x="146" y="240" width="40" height="38" rx="8" fill="#fff4df"/>
+  <path d="M166 240 V278 M146 259 H186" stroke="#b8332e" stroke-width="7"/>
+  <rect x="278" y="240" width="40" height="38" rx="8" fill="#fff4df"/>
+  <path d="M298 240 V278 M278 259 H318" stroke="#b8332e" stroke-width="7"/>
+  <circle cx="232" cy="228" r="22" fill="#fff4df"/>
+  <text x="232" y="237" font-size="28" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" fill="#c7433c">HF</text>
+  <!-- sunflower -->
+  <g transform="translate(398 332)">
+    <path d="M0 54 V118" stroke="#2f7f3c" stroke-width="14" stroke-linecap="round"/>
+    <path d="M0 92 Q-34 78 -42 104 Q-8 114 0 92 Z" fill="#4aa64f"/>
+    <path d="M0 84 Q32 66 44 92 Q12 104 0 84 Z" fill="#5bb85e"/>
+    <g fill="#ffcf3f" stroke="#e8a821" stroke-width="4">
+      <ellipse cx="0" cy="-40" rx="16" ry="26"/><ellipse cx="0" cy="40" rx="16" ry="26"/>
+      <ellipse cx="-40" cy="0" rx="26" ry="16"/><ellipse cx="40" cy="0" rx="26" ry="16"/>
+      <ellipse cx="-30" cy="-30" rx="16" ry="24" transform="rotate(-45 -30 -30)"/>
+      <ellipse cx="30" cy="-30" rx="16" ry="24" transform="rotate(45 30 -30)"/>
+      <ellipse cx="-30" cy="30" rx="16" ry="24" transform="rotate(45 -30 30)"/>
+      <ellipse cx="30" cy="30" rx="16" ry="24" transform="rotate(-45 30 30)"/>
+    </g>
+    <circle r="28" fill="#8a4d20"/>
+    <circle r="20" fill="#6b3a16"/>
+  </g>
+  <text x="256" y="472" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="40" fill="#fff8e6" stroke="#2b5a23" stroke-width="6" paint-order="stroke" letter-spacing="2">HAPPY FARM</text>
+</svg>

@@ -1,0 +1,62 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.happyfarm.ultimate.app-mergeReleaseResources-1:/values/values.xml",
+            "map": [
+                {
+                    "source": "/home/runner/work/PlayGround/PlayGround/android/app/src/main/res/values/styles.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endLines": "9",
+                        "endColumns": "12",
+                        "endOffsets": "524"
+                    },
+                    "to": {
+                        "startLines": "6",
+                        "startColumns": "4",
+                        "startOffsets": "258",
+                        "endLines": "13",
+                        "endColumns": "12",
+                        "endOffsets": "727"
+                    }
+                },
+                {
+                    "source": "/home/runner/work/PlayGround/PlayGround/android/app/src/main/res/values/colors.xml",
+                    "from": {
+                        "startLines": "3,2,4",
+                        "startColumns": "4,4,4",
+                        "startOffsets": "100,55,144",
+                        "endColumns": "43,44,48",
+                        "endOffsets": "139,95,188"
+                    },
+                    "to": {
+                        "startLines": "2,3,4",
+                        "startColumns": "4,4,4",
+                        "startOffsets": "55,99,144",
+                        "endColumns": "43,44,48",
+                        "endOffsets": "94,139,188"
+                    }
+                },
+                {
+                    "source": "/home/runner/work/PlayGround/PlayGround/android/app/src/main/res/values/strings.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "64",
+                        "endOffsets": "115"
+                    },
+                    "to": {
+                        "startLines": "5",
+                        "startColumns": "4",
+                        "startOffsets": "193",
+                        "endColumns": "64",
+                        "endOffsets": "253"
+                    }
+                }
+            ]
+        }
+    ]
+}

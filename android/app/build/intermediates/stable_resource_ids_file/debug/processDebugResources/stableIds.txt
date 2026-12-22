@@ -1,0 +1,8 @@
+com.happyfarm.ultimate:style/AppTheme = 0x7f040000
+com.happyfarm.ultimate:mipmap/ic_launcher_foreground = 0x7f020001
+com.happyfarm.ultimate:color/farm_green = 0x7f010001
+com.happyfarm.ultimate:color/ic_launcher_bg = 0x7f010002
+com.happyfarm.ultimate:string/app_name = 0x7f030000
+com.happyfarm.ultimate:mipmap/ic_launcher_round = 0x7f020002
+com.happyfarm.ultimate:mipmap/ic_launcher = 0x7f020000
+com.happyfarm.ultimate:color/farm_gold = 0x7f010000

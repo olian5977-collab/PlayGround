@@ -1,0 +1,4 @@
+#Tue Dec 22 05:27:41 UTC 2026
+base.0=/home/runner/work/PlayGround/PlayGround/android/app/build/intermediates/dex/release/mergeDexRelease/classes.dex
+path.0=classes.dex
+renamed.0=classes.dex

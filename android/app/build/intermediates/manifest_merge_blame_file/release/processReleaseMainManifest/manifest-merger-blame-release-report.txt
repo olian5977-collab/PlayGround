@@ -1,0 +1,82 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.happyfarm.ultimate"
+4    android:versionCode="1"
+5    android:versionName="1.0.0" >
+6
+7    <uses-sdk
+7-->INJECTED
+8        android:minSdkVersion="24"
+8-->INJECTED
+9        android:targetSdkVersion="36" />
+9-->INJECTED
+10
+11    <uses-permission android:name="android.permission.VIBRATE" />
+11-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:4:5-66
+11-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:4:22-63
+12
+13    <uses-feature
+13-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:6:5-8:36
+14        android:name="android.hardware.touchscreen"
+14-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:7:9-52
+15        android:required="false" />
+15-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:8:9-33
+16    <uses-feature
+16-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:9:5-11:35
+17        android:name="android.hardware.screen.landscape"
+17-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:10:9-57
+18        android:required="true" />
+18-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:11:9-32
+19
+20    <application
+20-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:13:5-37:19
+21        android:allowBackup="true"
+21-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:14:9-35
+22        android:appCategory="game"
+22-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:15:9-35
+23        android:enableOnBackInvokedCallback="false"
+23-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:16:9-52
+24        android:extractNativeLibs="false"
+24-->INJECTED
+25        android:hardwareAccelerated="true"
+25-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:17:9-43
+26        android:icon="@mipmap/ic_launcher"
+26-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:18:9-43
+27        android:label="@string/app_name"
+27-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:19:9-41
+28        android:roundIcon="@mipmap/ic_launcher_round"
+28-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:20:9-54
+29        android:supportsRtl="true"
+29-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:21:9-35
+30        android:theme="@style/AppTheme" >
+30-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:22:9-40
+31        <activity
+31-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:24:9-36:20
+32            android:name="com.happyfarm.ultimate.MainActivity"
+32-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:25:13-41
+33            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|density|uiMode|navigation|fontScale"
+33-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:26:13-151
+34            android:exported="true"
+34-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:27:13-36
+35            android:launchMode="singleTask"
+35-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:28:13-44
+36            android:resizeableActivity="true"
+36-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:29:13-46
+37            android:screenOrientation="sensorLandscape"
+37-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:30:13-56
+38            android:theme="@style/AppTheme" >
+38-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:31:13-44
+39            <intent-filter>
+39-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:32:13-35:29
+40                <action android:name="android.intent.action.MAIN" />
+40-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:33:17-69
+40-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:33:25-66
+41
+42                <category android:name="android.intent.category.LAUNCHER" />
+42-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:34:17-77
+42-->/home/runner/work/PlayGround/PlayGround/android/app/src/main/AndroidManifest.xml:34:27-74
+43            </intent-filter>
+44        </activity>
+45    </application>
+46
+47</manifest>
