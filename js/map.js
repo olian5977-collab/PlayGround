@@ -100,6 +100,7 @@ function createWorld(scene, quality, def) {
     quality, powered: false, powerLevel: 0, time: 0,
     elevator: null, box: null, pap: null, perks: [], powerSwitch: null,
     moon: null, moonCore: null, stars: null, city: null,
+    gateVersion: 0,
     deckY: MAP.DECK_Y,
     spawn: { ...MAP.SPAWN },
     bounds: { xMin: MAP.X_MIN, xMax: MAP.X_MAX, zMin: MAP.Z_MIN, zMax: MAP.Z_MAX },
@@ -1290,7 +1291,55 @@ function updateMachines(world, dt, game) {
 }
 
 // ================= WORLD QUERIES =================
+// Static colliders are indexed in a coarse grid so every movement / steering
+// query only touches nearby boxes instead of the whole level.
+const COLLIDER_CELL = 2.0;
+
+function buildColliderGrid(world) {
+  const grid = new Map();
+  for (const c of world.colliders) {
+    if (c.floor) continue;
+    const ix1 = Math.floor(c.x1 / COLLIDER_CELL);
+    const ix2 = Math.floor(c.x2 / COLLIDER_CELL);
+    const iz1 = Math.floor(c.z1 / COLLIDER_CELL);
+    const iz2 = Math.floor(c.z2 / COLLIDER_CELL);
+    for (let ix = ix1; ix <= ix2; ix++) {
+      for (let iz = iz1; iz <= iz2; iz++) {
+        const key = ix + ':' + iz;
+        let list = grid.get(key);
+        if (!list) { list = []; grid.set(key, list); }
+        list.push(c);
+      }
+    }
+  }
+  world.colliderGrid = grid;
+  world.colliderCell = COLLIDER_CELL;
+}
+
+function collidersNear(world, x, z, radius, out = []) {
+  out.length = 0;
+  const cell = world.colliderCell || COLLIDER_CELL;
+  const grid = world.colliderGrid;
+  if (!grid) return out;
+  const ix1 = Math.floor((x - radius) / cell);
+  const ix2 = Math.floor((x + radius) / cell);
+  const iz1 = Math.floor((z - radius) / cell);
+  const iz2 = Math.floor((z + radius) / cell);
+  for (let ix = ix1; ix <= ix2; ix++) {
+    for (let iz = iz1; iz <= iz2; iz++) {
+      const list = grid.get(ix + ':' + iz);
+      if (!list) continue;
+      for (const c of list) {
+        if (out.indexOf(c) === -1) out.push(c);
+      }
+    }
+  }
+  return out;
+}
+
 export function attachWorldQueries(world) {
+  buildColliderGrid(world);
+  world.collidersNear = (x, z, radius) => collidersNear(world, x, z, radius);
   world.floorAt = (x, z, feetY, stepUp = 0.55) => {
     const limit = feetY + stepUp + 1e-4;
     let best = null;
@@ -1312,7 +1361,8 @@ export function attachWorldQueries(world) {
   };
   world.collidesAt = (x, z, feetY, radius = 0.38, bodyH = 1.7) => {
     const lo = feetY + 0.3, hi = feetY + bodyH;
-    for (const c of world.colliders) {
+    const near = collidersNear(world, x, z, radius);
+    for (const c of near) {
       if (c.floor) continue;
       if (c.gate && c.gate.isOpen()) continue;
       if (c.y2 <= lo || c.y1 >= hi) continue;
@@ -1352,15 +1402,19 @@ export function attachWorldQueries(world) {
     if (barrier.planks <= 0) return false;
     barrier.planks = Math.max(0, barrier.planks - amount);
     barrier.hitTimer = 0.28;
+    if (barrier.planks <= 0) world.gateVersion++;
     return true;
   };
   world.barrierRepair = (barrier, amount = 1) => {
     if (barrier.planks >= barrier.maxPlanks) return false;
+    const wasOpen = barrier.planks <= 0;
     barrier.planks = Math.min(barrier.maxPlanks, barrier.planks + amount);
     barrier.hitTimer = 0.12;
+    if (wasOpen) world.gateVersion++;
     return true;
   };
   world.reset = () => {
+    world.gateVersion++;
     for (const d of world.doors) { d.open = false; d.openT = 0; d.group.position.y = 0; }
     for (const b of world.barriers) { b.planks = b.maxPlanks; b.hitTimer = 0; }
     world.powered = false; world.powerLevel = 0;
@@ -1394,6 +1448,15 @@ export function attachWorldQueries(world) {
 }
 
 // ================= NAVIGATION GRAPH =================
+// A layered 1m walkable graph with explicit stair chains.  It is a navmesh
+// equivalent for this level: every node is a collision-free standing spot,
+// edges are swept against static geometry, and gate edges only open when the
+// corresponding door/barricade is open.  A* uses reusable scratch buffers so
+// many zombies can repath without allocating.
+const NAV_CLEAR = 0.46;
+const NAV_GRID = 1.0;
+const NAV_MAX_EXPAND = 7000;
+
 function segAABB(x1, z1, x2, z2, minx, maxx, minz, maxz) {
   let tmin = 0, tmax = 1;
   const dx = x2 - x1, dz = z2 - z1;
@@ -1416,45 +1479,16 @@ function segAABB(x1, z1, x2, z2, minx, maxx, minz, maxz) {
   return true;
 }
 
-class MinHeap {
-  constructor() { this.a = []; }
-  get size() { return this.a.length; }
-  push(f, id) {
-    const a = this.a; a.push([f, id]);
-    let i = a.length - 1;
-    while (i > 0) {
-      const p = (i - 1) >> 1;
-      if (a[p][0] <= a[i][0]) break;
-      const t = a[p]; a[p] = a[i]; a[i] = t; i = p;
-    }
-  }
-  pop() {
-    const a = this.a;
-    const top = a[0];
-    const last = a.pop();
-    if (a.length) {
-      a[0] = last;
-      let i = 0;
-      for (;;) {
-        const l = i * 2 + 1, r = l + 1;
-        let m = i;
-        if (l < a.length && a[l][0] < a[m][0]) m = l;
-        if (r < a.length && a[r][0] < a[m][0]) m = r;
-        if (m === i) break;
-        const t = a[m]; a[m] = a[i]; a[i] = t; i = m;
-      }
-    }
-    return top;
-  }
-}
-
 class NavGraph {
   constructor(world) {
     this.world = world;
     this.nodes = [];
     this.grid = new Map();
     this.stairNodes = [];
+    this._heap = [];
+    this._gen = 0;
     this.build();
+    this._allocScratch();
   }
 
   deckY() { return this.world.deckY ?? MAP.DECK_Y; }
@@ -1462,14 +1496,26 @@ class NavGraph {
 
   gkey(layer, ix, iz) { return layer + ':' + ix + ':' + iz; }
 
+  // Is a standing spot on this layer free of static geometry?
   walkable(layer, x, z) {
     const y = layer === 0 ? 0 : this.deckY();
+    // Keep nodes off the very edge of the walkable bounds: movement clamps at
+    // the bounds, so a node sitting exactly on one can never be occupied.
+    const b = this.bounds();
+    const inset = 0.5;
+    if (x < b.xMin + inset || x > b.xMax - inset || z < b.zMin + inset || z > b.zMax - inset) return false;
     if (layer === 0) {
       let inside = false;
       for (const zn of this.world.zones) {
         if (x >= zn.x1 && x <= zn.x2 && z >= zn.z1 && z <= zn.z2) { inside = true; break; }
       }
       if (!inside) return false;
+      // Stair footprints rise above the ground layer: ground nodes under a
+      // ramp sit below the real floor and would trap zombies mid-stair.
+      for (const st of (this.world.stairs || [])) {
+        if (Math.abs(x - st.x) <= 1.5 + NAV_CLEAR &&
+            z >= st.zTop - NAV_CLEAR && z <= st.zBottom + NAV_CLEAR) return false;
+      }
     } else {
       let inside = false;
       for (const r of (this.world.deckNav || [])) {
@@ -1477,22 +1523,32 @@ class NavGraph {
       }
       if (!inside) return false;
     }
-    const lo = y + 0.35, hi = y + 1.7;
-    for (const c of this.world.colliders) {
-      if (c.gate || c.floor || c.lift) continue;
+    const lo = y + 0.3, hi = y + 1.68;
+    const near = this.world.collidersNear
+      ? this.world.collidersNear(x, z, NAV_CLEAR + 0.2)
+      : this.world.colliders;
+    for (const c of near) {
+      if (c.floor || c.gate) continue;
       if (c.y2 <= lo || c.y1 >= hi) continue;
-      if (x > c.x1 - 0.42 && x < c.x2 + 0.42 && z > c.z1 - 0.42 && z < c.z2 + 0.42) return false;
+      if (x > c.x1 - NAV_CLEAR && x < c.x2 + NAV_CLEAR &&
+          z > c.z1 - NAV_CLEAR && z < c.z2 + NAV_CLEAR) return false;
     }
     return true;
   }
 
-  staticBlocked(n1, n2, layer) {
-    const y = layer === 0 ? 0 : this.deckY();
-    const lo = y + 0.3, hi = y + 1.72;
-    for (const c of this.world.colliders) {
-      if (c.gate || c.floor || c.lift) continue;
+  staticBlocked(n1, n2) {
+    const lo = Math.min(n1.y, n2.y) + 0.3;
+    const hi = Math.max(n1.y, n2.y) + 1.68;
+    const mx = (n1.x + n2.x) * 0.5, mz = (n1.z + n2.z) * 0.5;
+    const r = Math.hypot(n2.x - n1.x, n2.z - n1.z) * 0.5 + NAV_CLEAR + 0.2;
+    const near = this.world.collidersNear
+      ? this.world.collidersNear(mx, mz, r)
+      : this.world.colliders;
+    for (const c of near) {
+      if (c.floor || c.gate) continue;
       if (c.y2 <= lo || c.y1 >= hi) continue;
-      if (segAABB(n1.x, n1.z, n2.x, n2.z, c.x1 - 0.1, c.x2 + 0.1, c.z1 - 0.1, c.z2 + 0.1)) return true;
+      const pad = NAV_CLEAR * 0.78;
+      if (segAABB(n1.x, n1.z, n2.x, n2.z, c.x1 - pad, c.x2 + pad, c.z1 - pad, c.z2 + pad)) return true;
     }
     return false;
   }
@@ -1501,7 +1557,7 @@ class NavGraph {
     for (const id in this.world.gates) {
       const g = this.world.gates[id];
       const c = g.collider;
-      if (segAABB(n1.x, n1.z, n2.x, n2.z, c.x1 - 0.3, c.x2 + 0.3, c.z1 - 0.3, c.z2 + 0.3)) return g;
+      if (segAABB(n1.x, n1.z, n2.x, n2.z, c.x1 - 0.2, c.x2 + 0.2, c.z1 - 0.2, c.z2 + 0.2)) return g;
     }
     return null;
   }
@@ -1514,12 +1570,14 @@ class NavGraph {
   }
 
   connect(a, b, gate = null) {
+    if (!a || !b || a === b) return;
+    if (a.edges.some(e => e.to === b)) return;
     a.edges.push({ to: b, gate });
     b.edges.push({ to: a, gate });
   }
 
   build() {
-    const S = 1.0;
+    const S = NAV_GRID;
     const b = this.bounds();
     this.nx = Math.ceil((b.xMax - b.xMin) / S);
     this.nz = Math.ceil((b.zMax - b.zMin) / S);
@@ -1534,115 +1592,283 @@ class NavGraph {
         }
       }
     }
-    // connect grid neighbours
+    // Connect orthogonal grid neighbours.
     for (let layer = 0; layer <= 1; layer++) {
       for (let iz = 0; iz <= this.nz; iz++) {
         for (let ix = 0; ix <= this.nx; ix++) {
           const a = this.grid.get(this.gkey(layer, ix, iz));
           if (!a) continue;
           const right = this.grid.get(this.gkey(layer, ix + 1, iz));
-          if (right && !this.staticBlocked(a, right, layer)) this.connect(a, right, this.gateForEdge(a, right));
+          if (right && !this.staticBlocked(a, right)) this.connect(a, right, this.gateForEdge(a, right));
           const down = this.grid.get(this.gkey(layer, ix, iz + 1));
-          if (down && !this.staticBlocked(a, down, layer)) this.connect(a, down, this.gateForEdge(a, down));
+          if (down && !this.staticBlocked(a, down)) this.connect(a, down, this.gateForEdge(a, down));
         }
       }
     }
-    // stairs: base <-> upper links
+    // Stair chains: ground -> ramp nodes -> upper deck.  Each end is linked
+    // to every nearby valid grid node on the matching layer, which makes the
+    // transition robust from any approach angle.
     for (const st of (this.world.stairs || [])) {
       const len = st.zBottom - st.zTop;
       if (len <= 0.1) continue;
-      const base = this.findGridNode(0, st.x, st.zBottom - 0.4, 3);
-      const upper = this.findGridNode(1, st.x, st.zTop + 0.2, 3);
-      if (!base || !upper) continue;
-      let prev = base;
-      const n = Math.max(3, Math.ceil(len / 1.0));
-      for (let k = 0; k < n; k++) {
-        const z = st.zBottom - 0.8 - (len - 1.4) * (k / (n - 1));
-        const y = THREE.MathUtils.clamp((st.zBottom - z) / len, 0, 1) * (st.yTop ?? this.deckY());
+      const topY = st.yTop ?? this.deckY();
+      const steps = Math.max(4, Math.ceil(len / 0.7));
+      const chain = [];
+      for (let k = 0; k <= steps; k++) {
+        const t = k / steps;
+        const z = st.zBottom - 0.12 - (len - 0.24) * t;
+        const y = topY * t;
         const node = this.addNode(st.x, y, z, 'stair');
         this.stairNodes.push(node);
-        this.connect(prev, node);
-        prev = node;
+        chain.push(node);
       }
-      this.connect(prev, upper);
+      for (let k = 0; k < chain.length - 1; k++) this.connect(chain[k], chain[k + 1]);
+      const bottom = chain[0], top = chain[chain.length - 1];
+      for (const n of this.findGridNodesNear(0, st.x, st.zBottom + 0.35, 2.2).slice(0, 5)) {
+        if (this.walkClear(n.x, n.z, n.y, bottom.x, bottom.z, bottom.y, 0.34)) this.connect(n, bottom);
+      }
+      for (const n of this.findGridNodesNear(1, st.x, st.zTop - 0.35, 2.4).slice(0, 5)) {
+        if (this.walkClear(n.x, n.z, n.y, top.x, top.z, top.y, 0.34)) this.connect(n, top);
+      }
     }
   }
 
-  findGridNode(layer, x, z, maxRing = 3) {
+  findGridNodesNear(layer, x, z, radius) {
     const b = this.bounds();
-    const cx = Math.round((x - b.xMin) / 1), cz = Math.round((z - b.zMin) / 1);
-    let best = null, bd = 1e9;
-    for (let dz = -maxRing; dz <= maxRing; dz++) for (let dx = -maxRing; dx <= maxRing; dx++) {
-      const n = this.grid.get(this.gkey(layer, cx + dx, cz + dz));
-      if (!n) continue;
-      const d = (n.x - x) ** 2 + (n.z - z) ** 2;
-      if (d < bd) { bd = d; best = n; }
+    const cx = Math.round((x - b.xMin) / NAV_GRID);
+    const cz = Math.round((z - b.zMin) / NAV_GRID);
+    const ring = Math.max(1, Math.ceil(radius / NAV_GRID));
+    const out = [];
+    for (let dz = -ring; dz <= ring; dz++) {
+      for (let dx = -ring; dx <= ring; dx++) {
+        const n = this.grid.get(this.gkey(layer, cx + dx, cz + dz));
+        if (!n) continue;
+        const d = Math.hypot(n.x - x, n.z - z);
+        if (d <= radius) out.push({ n, d });
+      }
     }
-    return best;
+    out.sort((a, b2) => a.d - b2.d);
+    return out.map(o => o.n);
+  }
+
+  // Walkability of a straight segment, sampled for floor continuity and
+  // collision clearance.  Used for path smoothing and local shortcuts.
+  walkClear(x1, z1, y1, x2, z2, y2, radius = 0.38) {
+    const dx = x2 - x1, dz = z2 - z1, dy = y2 - y1;
+    const dist = Math.hypot(dx, dz);
+    const steps = Math.max(2, Math.ceil(dist / 0.34));
+    const world = this.world;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const x = x1 + dx * t, z = z1 + dz * t, y = y1 + dy * t;
+      const fl = world.floorAt(x, z, y, 0.8);
+      if (fl === null) return false;
+      // The surface must actually be underfoot: a loose tolerance lets paths
+      // cut sideways into the open space beneath an elevated ramp.
+      if (fl < y - 0.45 || fl > y + 0.45) return false;
+      if (world.collidesAt(x, z, y, radius, 1.62)) return false;
+    }
+    return true;
   }
 
   nearest(x, z, y = 0) {
+    const b = this.bounds();
     const deckY = this.deckY();
-    // mid-stair heights prefer stair nodes
-    if (y > 0.3 && y < deckY - 0.25) {
-      let best = null, bd = 1e9;
-      for (const n of this.stairNodes) {
-        const d = (n.x - x) ** 2 + (n.y - y) ** 2 + (n.z - z) ** 2;
-        if (d < bd) { bd = d; best = n; }
+    const cand = [];
+    for (let layer = 0; layer <= 1; layer++) {
+      const cx = Math.round((x - b.xMin) / NAV_GRID);
+      const cz = Math.round((z - b.zMin) / NAV_GRID);
+      const ring = 4;
+      for (let dz = -ring; dz <= ring; dz++) {
+        for (let dx = -ring; dx <= ring; dx++) {
+          const n = this.grid.get(this.gkey(layer, cx + dx, cz + dz));
+          if (!n) continue;
+          const ddx = n.x - x, ddz = n.z - z, ddy = n.y - y;
+          let score = ddx * ddx + ddz * ddz + ddy * ddy * 2.4;
+          if (layer === 0 && y > deckY * 0.62) score += 12;
+          if (layer === 1 && y < deckY * 0.38) score += 12;
+          cand.push({ n, score });
+        }
       }
-      if (best && bd < 4.5) return best;
     }
-    const layer = y > deckY * 0.62 ? 1 : 0;
-    return this.findGridNode(layer, x, z, 4);
+    for (const n of this.stairNodes) {
+      const ddx = n.x - x, ddz = n.z - z, ddy = n.y - y;
+      cand.push({ n, score: ddx * ddx + ddz * ddz + ddy * ddy * 2.4 });
+    }
+    cand.sort((a, b2) => a.score - b2.score);
+    const limit = Math.min(cand.length, 18);
+    for (let i = 0; i < limit; i++) {
+      const n = cand[i].n;
+      if (this.walkClear(x, z, y, n.x, n.z, n.y, 0.3)) return n;
+    }
+    return cand.length ? cand[0].n : null;
+  }
+
+  _allocScratch() {
+    const n = this.nodes.length;
+    this._g = new Float32Array(n);
+    this._f = new Float32Array(n);
+    this._came = new Int32Array(n);
+    this._stamp = new Uint32Array(n);
+    this._closed = new Uint32Array(n);
+    this._gen = 0;
+  }
+
+  _heapPush(id) {
+    const a = this._heap, f = this._f;
+    a.push(id);
+    let i = a.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (f[a[p]] <= f[a[i]]) break;
+      const t = a[p]; a[p] = a[i]; a[i] = t; i = p;
+    }
+  }
+
+  _heapPop() {
+    const a = this._heap, f = this._f;
+    const top = a[0];
+    const last = a.pop();
+    if (a.length) {
+      a[0] = last;
+      let i = 0;
+      for (;;) {
+        const l = i * 2 + 1, r = l + 1;
+        let m = i;
+        if (l < a.length && f[a[l]] < f[a[m]]) m = l;
+        if (r < a.length && f[a[r]] < f[a[m]]) m = r;
+        if (m === i) break;
+        const t = a[m]; a[m] = a[i]; a[i] = t; i = m;
+      }
+    }
+    return top;
   }
 
   astar(start, goal) {
     if (start === goal) return [goal];
     const n = this.nodes.length;
-    const g = new Float64Array(n).fill(Infinity);
-    const f = new Float64Array(n).fill(Infinity);
-    const came = new Int32Array(n).fill(-1);
-    const closed = new Uint8Array(n);
-    const open = new MinHeap();
-    const h = (a, b) => Math.hypot(a.x - b.x, a.z - b.z, a.y - b.y);
+    if (!this._g || this._g.length !== n) this._allocScratch();
+    this._gen = (this._gen + 1) >>> 0;
+    if (this._gen === 0) {
+      this._gen = 1;
+      this._stamp.fill(0);
+      this._closed.fill(0);
+    }
+    const gen = this._gen;
+    const g = this._g, f = this._f, came = this._came, stamp = this._stamp, closed = this._closed;
+    const heap = this._heap;
+    heap.length = 0;
+    const h = (a, b2) => Math.hypot(a.x - b2.x, a.z - b2.z, a.y - b2.y);
+    stamp[start.id] = gen;
     g[start.id] = 0;
+    came[start.id] = -1;
     f[start.id] = h(start, goal);
-    open.push(f[start.id], start.id);
+    this._heapPush(start.id);
     let iter = 0;
-    while (open.size && iter++ < 6000) {
-      const [fc, curId] = open.pop();
-      const cur = this.nodes[curId];
-      if (closed[curId]) continue;
-      if (cur === goal) {
+    while (heap.length && iter++ < NAV_MAX_EXPAND) {
+      const curId = this._heapPop();
+      if (closed[curId] === gen) continue;
+      if (curId === goal.id) {
         const path = [];
         let c = curId;
-        while (c !== -1) { path.push(this.nodes[c]); c = came[c]; }
+        let guard = 0;
+        while (c !== -1 && guard++ < 5000) { path.push(this.nodes[c]); c = came[c]; }
         path.reverse();
         return path;
       }
-      closed[curId] = 1;
+      closed[curId] = gen;
+      const cur = this.nodes[curId];
       for (const e of cur.edges) {
         if (e.gate && !e.gate.isOpen()) continue;
         const nb = e.to;
-        if (closed[nb.id]) continue;
+        if (closed[nb.id] === gen) continue;
         const cost = Math.hypot(nb.x - cur.x, nb.z - cur.z, nb.y - cur.y) + 0.001;
         const ng = g[curId] + cost;
-        if (ng < g[nb.id]) {
-          came[nb.id] = curId;
+        if (stamp[nb.id] !== gen || ng < g[nb.id]) {
+          stamp[nb.id] = gen;
           g[nb.id] = ng;
+          came[nb.id] = curId;
           f[nb.id] = ng + h(nb, goal);
-          open.push(f[nb.id], nb.id);
+          this._heapPush(nb.id);
         }
       }
     }
     return null;
   }
 
+  smooth(raw, sx, sz, sy, tx, tz, ty) {
+    const out = [];
+    // Start from the farthest chain node already visible from the zombie so it
+    // never backtracks toward the nearest grid cell first.
+    let i = 0;
+    for (let j = raw.length - 1; j >= 1; j--) {
+      if (this.walkClear(sx, sz, sy, raw[j].x, raw[j].z, raw[j].y, 0.34)) { i = j; break; }
+    }
+    out.push({ x: raw[i].x, y: raw[i].y, z: raw[i].z, layer: raw[i].layer });
+    let guard = 0;
+    while (i < raw.length - 1 && guard++ < 400) {
+      let found = -1;
+      for (let j = raw.length - 1; j > i + 1; j--) {
+        if (this.walkClear(raw[i].x, raw[i].z, raw[i].y, raw[j].x, raw[j].z, raw[j].y, 0.34)) {
+          found = j; break;
+        }
+      }
+      if (found === -1) {
+        i++;
+        out.push({ x: raw[i].x, y: raw[i].y, z: raw[i].z, layer: raw[i].layer });
+      } else {
+        i = found;
+        out.push({ x: raw[i].x, y: raw[i].y, z: raw[i].z, layer: raw[i].layer });
+      }
+    }
+    const last = out[out.length - 1];
+    if (this.walkClear(last.x, last.z, last.y, tx, tz, ty, 0.32)) {
+      out.push({ x: tx, y: ty, z: tz, layer: 'target' });
+    }
+    return out;
+  }
+
   findPath(sx, sz, sy, tx, tz, ty) {
     const s = this.nearest(sx, sz, sy);
     const t = this.nearest(tx, tz, ty);
     if (!s || !t) return null;
-    return this.astar(s, t);
+    if (this.walkClear(sx, sz, sy, tx, tz, ty, 0.34)) {
+      return [{ x: tx, y: ty, z: tz, layer: 'target' }];
+    }
+    if (s === t) {
+      return [{ x: s.x, y: s.y, z: s.z, layer: s.layer }];
+    }
+    const raw = this.astar(s, t);
+    if (!raw || !raw.length) return null;
+    return this.smooth(raw, sx, sz, sy, tx, tz, ty);
+  }
+
+  // Safe nearby recovery spot: same floor, collision free, not closer to the
+  // threat than the current position.
+  nearestFree(x, z, y, opts = {}) {
+    const maxDist = opts.maxDist ?? 1.9;
+    const awayFrom = opts.awayFrom || null;
+    const radius = opts.radius ?? 0.4;
+    const startDist = awayFrom ? Math.hypot(x - awayFrom.x, z - awayFrom.z) : 0;
+    const world = this.world;
+    // If the zombie is already overlapping geometry it cannot trace a clear
+    // line from its current position; accept any nearby clear spot instead.
+    const startBlocked = !!world.collidesAt(x, z, y, radius * 0.8, 1.6);
+    const rings = [0.55, 0.85, 1.2, 1.55, 1.9].filter(r => r <= maxDist + 1e-4);
+    for (const r of rings) {
+      for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * Math.PI * 2;
+        const px = x + Math.cos(a) * r;
+        const pz = z + Math.sin(a) * r;
+        if (awayFrom && Math.hypot(px - awayFrom.x, pz - awayFrom.z) < startDist - 0.2) continue;
+        const fl = world.floorAt(px, pz, y, 0.7);
+        if (fl === null || Math.abs(fl - y) > 0.75) continue;
+        if (world.collidesAt(px, pz, fl, radius * 0.95, 1.6)) continue;
+        if (!startBlocked && !this.walkClear(x, z, y, px, pz, fl, radius * 0.8)) continue;
+        return { x: px, y: fl, z: pz };
+      }
+    }
+    return null;
   }
 }
 
