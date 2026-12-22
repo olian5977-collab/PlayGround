@@ -1004,6 +1004,7 @@ export class Game {
     if (door.open) return;
     if (!this.spendPoints(door.cost)) { this.deny(); return; }
     door.open = true;
+    if (this.world) this.world.gateVersion++;
     audio.door();
     this.popup(`OPENED: ${door.label}`, 'buy');
   }
